@@ -46,102 +46,32 @@
   button:hover { background: #2b2b2b; color: #eee; }
   button:active { background: #333; }
 
-  #app { display: flex; height: 100%; }
+  #app { display: flex; flex-direction: column; height: 100%; }
 
-  /* ---------------------------------------------------------- sidebar / model tabs */
-  #sidebar {
-    flex: 0 0 218px;
-    display: flex;
-    flex-direction: column;
-    background: var(--sidebar);
-    border-right: 1px solid var(--border);
-    min-height: 0;
-  }
-  .side-brand {
-    flex: 0 0 44px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 14px;
-    border-bottom: 1px solid var(--border);
-  }
-  .side-brand svg { width: 22px; height: 22px; flex: 0 0 auto; }
-  .side-brand strong { font-size: 14px; font-weight: 600; letter-spacing: .01em; }
-  .side-brand span { color: var(--faint); font-size: 12px; }
-  .side-label {
-    flex: 0 0 auto;
-    padding: 14px 16px 6px;
-    font-size: 10.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    color: var(--faint);
-  }
-  #tabs {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 0 8px;
-    overflow-y: auto;
-  }
-  #tabs::-webkit-scrollbar { width: 8px; }
-  #tabs::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-  .tab-btn {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    width: 100%;
-    padding: 7px 8px;
-    border: 1px solid transparent;
-    border-radius: 7px;
-    background: transparent;
-    color: #c6c6c6;
-    font-size: 13px;
-    text-align: left;
-  }
-  .tab-btn:hover { background: #272727; color: #eee; }
-  .tab-btn.active {
-    background: #2d2d2d;
-    color: #f2f2f2;
-    border-color: #383838;
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
-  .avatar {
-    flex: 0 0 auto;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10.5px;
-    font-weight: 600;
-    color: #ececec;
-  }
-  .avatar svg { width: 14px; height: 14px; }
-  .tab-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tab-count { font-size: 11px; color: var(--faint); }
-  .tab-btn.active .tab-count { color: var(--muted); }
-  .side-foot {
-    margin-top: auto;
-    padding: 12px 16px 2px;
-    font-size: 11px;
-    line-height: 1.55;
-    color: #5f5f5f;
-  }
-
-  /* ---------------------------------------------------------- main column */
-  #content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  /* ---------------------------------------------------------- top bar */
   header {
-    flex: 0 0 44px;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 12px;
+    gap: 12px;
+    padding: 7px 12px;
     border-bottom: 1px solid var(--border);
     background: var(--bg);
     z-index: 4;
   }
+  .brand { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .brand svg { width: 22px; height: 22px; flex: 0 0 auto; }
+  .brand strong { font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+  .brand span { color: var(--faint); font-size: 12px; }
+  #page-nav { display: flex; gap: 4px; }
+  .page-btn {
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 5px 12px;
+    font-size: 13px;
+  }
+  .page-btn:hover { background: #272727; color: #eee; }
+  .page-btn.active { background: #2d2d2d; color: #f0f0f0; border-color: #383838; }
   .stats { color: var(--faint); font-size: 12px; white-space: nowrap; }
 
   .search-input {
@@ -158,7 +88,7 @@
   .search-input::placeholder { color: #6f6f6f; }
   .search-input:focus { border-color: #5b4d8a; }
 
-  .search-wrap { position: relative; flex: 1 1 auto; max-width: 480px; margin-left: auto; }
+  .search-wrap { position: relative; flex: 0 1 420px; margin-left: auto; }
   #search-results {
     position: absolute;
     top: calc(100% + 6px);
@@ -210,49 +140,31 @@
   }
   .no-results { padding: 10px 12px; font-size: 12px; color: var(--muted); }
 
-  #tab-tools {
-    flex: 0 0 42px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 0 12px;
-    border-bottom: 1px solid var(--border);
-  }
-  #tab-title { font-size: 13px; font-weight: 600; color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #tab-count { font-size: 12px; color: var(--faint); margin-left: 8px; white-space: nowrap; }
-  #tab-search-wrap { flex: 0 1 210px; }
+  /* ---------------------------------------------------------- pages */
+  #pages { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .page { flex: 1 1 auto; min-height: 0; }
 
-  main { position: relative; flex: 1 1 auto; min-height: 0; }
-  #graph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-  #graph.grabbing { cursor: grabbing; }
-  #graph.over-node { cursor: pointer; }
-
-  #hint {
-    position: absolute;
-    left: 12px;
-    bottom: 10px;
-    color: #5c5c5c;
-    font-size: 11px;
-    pointer-events: none;
-    user-select: none;
+  /* Chats page */
+  #chats-scroll { height: 100%; overflow-y: auto; padding: 16px 20px 30px; }
+  #chats-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+  #chats-scroll::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 5px; border: 2px solid var(--bg); }
+  .section-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--faint);
+    margin: 0 0 9px;
   }
+  .section-head { display: flex; align-items: baseline; gap: 10px; margin: 24px 0 10px; }
+  .section-head h2 { font-size: 15px; font-weight: 600; margin: 0; color: #e2e2e2; }
+  .section-head span { font-size: 12px; color: var(--faint); }
 
-  #empty {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-    pointer-events: none;
-  }
-  #empty h2 { font-size: 15px; font-weight: 600; color: #c4c4c4; margin: 0 0 6px; }
-  #empty p { color: var(--muted); margin: 0 0 16px; max-width: 460px; }
-  #empty pre {
-    pointer-events: auto;
+  #chats-empty { text-align: center; padding: 48px 24px 8px; }
+  #chats-empty h2 { font-size: 15px; font-weight: 600; color: #c4c4c4; margin: 0 0 6px; }
+  #chats-empty p { color: var(--muted); margin: 0 auto 16px; max-width: 460px; }
+  #chats-empty pre {
+    display: inline-block;
     text-align: left;
     margin: 0;
     max-width: 94vw;
@@ -266,19 +178,257 @@
     color: #a8a8a8;
   }
 
+  #columns {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+  }
+  #columns::-webkit-scrollbar { height: 8px; }
+  #columns::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 4px; }
+  .model-column {
+    flex: 0 0 302px;
+    width: 302px;
+    height: min(470px, calc(100dvh - 250px));
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .col-head { flex: 0 0 auto; padding: 11px 12px 10px; border-bottom: 1px solid var(--border); }
+  .col-title-row { display: flex; align-items: center; gap: 9px; }
+  .col-name { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 600; color: #e6e6e6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .col-count { font-size: 11px; color: var(--faint); white-space: nowrap; }
+  .col-search { margin-top: 9px; }
+  .col-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 9px; display: flex; flex-direction: column; gap: 8px; }
+  .col-list::-webkit-scrollbar { width: 8px; }
+  .col-list::-webkit-scrollbar-thumb { background: #363636; border-radius: 4px; }
+  .col-empty { color: var(--faint); font-size: 12px; text-align: center; padding: 18px 8px; margin: 0; }
+
+  .chat-card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 11px;
+    background: #242424;
+    border: 1px solid #2c2c2c;
+    border-radius: 8px;
+    color: var(--text);
+    white-space: normal;
+  }
+  .chat-card:hover { background: #2a2a2a; border-color: #3c3c3c; color: var(--text); }
+  .chat-card.flash { border-color: var(--accent); }
+  .chat-card > span:not(.card-foot) { display: block; }
+  .card-title { font-size: 13px; font-weight: 500; color: #e4e4e4; overflow-wrap: anywhere; }
+  .card-key { font-size: 10.5px; color: var(--faint); margin-top: 1px; overflow-wrap: anywhere; }
+  .card-snippet {
+    font-size: 12px;
+    color: #9a9a9a;
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--faint); }
+
+  .recent-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #212121;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    color: var(--text);
+    white-space: normal;
+  }
+  .recent-row:hover { background: #272727; border-color: #3a3a3a; color: var(--text); }
+  .recent-row.flash { border-color: var(--accent); }
+  .recent-main { flex: 1 1 auto; min-width: 0; display: block; }
+  .recent-title { display: block; font-size: 13px; font-weight: 500; color: #e4e4e4; overflow-wrap: anywhere; }
+  .recent-snippet { display: block; font-size: 12px; color: #9a9a9a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .recent-meta { flex: 0 0 auto; display: block; text-align: right; }
+  .recent-meta .r-date { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .recent-meta .r-key { display: block; font-size: 10.5px; color: var(--faint); max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Graph page */
+  #page-graph { display: flex; }
+  #graph-sidebar {
+    flex: 0 0 208px;
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    min-height: 0;
+  }
+  .side-label {
+    flex: 0 0 auto;
+    padding: 14px 16px 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--faint);
+  }
+  #tabs { display: flex; flex-direction: column; gap: 2px; padding: 0 8px; overflow-y: auto; }
+  #tabs::-webkit-scrollbar { width: 8px; }
+  #tabs::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #c6c6c6;
+    font-size: 13px;
+    text-align: left;
+  }
+  .tab-btn:hover { background: #272727; color: #eee; }
+  .tab-btn.active {
+    background: #2d2d2d;
+    color: #f2f2f2;
+    border-color: #383838;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .avatar {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #ececec;
+  }
+  .avatar svg { width: 14px; height: 14px; }
+  .tab-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-count { font-size: 11px; color: var(--faint); }
+  .tab-btn.active .tab-count { color: var(--muted); }
+  .side-foot { margin-top: auto; padding: 12px 16px; font-size: 11px; line-height: 1.55; color: #5f5f5f; }
+
+  #graph-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  #tab-tools {
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  #tab-title { font-size: 13px; font-weight: 600; color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tab-count { font-size: 12px; color: var(--faint); margin-left: 8px; white-space: nowrap; }
+  #tab-search-wrap { flex: 0 1 210px; }
+
+  main#stage { position: relative; flex: 1 1 auto; min-height: 0; }
+  #graph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #graph.grabbing { cursor: grabbing; }
+  #graph.over-node { cursor: pointer; }
+  #hint {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    color: #5c5c5c;
+    font-size: 11px;
+    pointer-events: none;
+    user-select: none;
+  }
+  #empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    pointer-events: none;
+  }
+  #empty h2 { font-size: 15px; font-weight: 600; color: #c4c4c4; margin: 0 0 6px; }
+  #empty p { color: var(--muted); margin: 0; max-width: 440px; }
+
+  /* Stats page */
+  #stats-scroll { height: 100%; overflow-y: auto; padding: 18px 20px 30px; }
+  #stats-scroll::-webkit-scrollbar { width: 10px; }
+  #stats-scroll::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 5px; border: 2px solid var(--bg); }
+  #stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .tile { background: var(--sidebar); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile-value { font-size: 24px; font-weight: 650; line-height: 1.15; color: #eee; }
+  .tile-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); margin-top: 4px; }
+  .stats-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; align-items: start; }
+  .stats-panel { background: var(--sidebar); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .stats-panel h3 {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--faint);
+    margin: 0 0 8px;
+  }
+  .stats-panel h3:not(:first-child) { margin-top: 18px; }
+  .model-row {
+    display: grid;
+    grid-template-columns: 22px 118px 1fr 118px;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid #282828;
+  }
+  .model-row:last-child { border-bottom: none; }
+  .model-row .m-name { font-size: 13px; color: #ddd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .model-row .bar { height: 6px; background: #2c2c2c; border-radius: 3px; overflow: hidden; }
+  .model-row .bar i { display: block; height: 100%; background: #8f9bb3; border-radius: 3px; }
+  .model-row .m-meta { font-size: 11.5px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .stat-line { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #282828; font-size: 13px; }
+  .stat-line:last-child { border-bottom: none; }
+  .stat-line .s-label { color: var(--muted); }
+  .stat-line .s-value { color: #ddd; font-weight: 500; white-space: nowrap; }
+  .connected-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 7px 2px;
+    border: none;
+    border-bottom: 1px solid #282828;
+    border-radius: 0;
+    color: var(--text);
+    white-space: normal;
+  }
+  .connected-row:hover { background: transparent; color: var(--text); text-decoration: underline; }
+  .connected-row:last-child { border-bottom: none; }
+  .connected-row .c-label { font-size: 13px; color: #ddd; }
+  .connected-row .c-key { flex: 1 1 auto; min-width: 0; font-size: 11px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .connected-row .c-degree { flex: 0 0 auto; font-size: 11.5px; color: var(--muted); }
+  .stats-empty { color: var(--faint); font-size: 12px; padding: 6px 0; margin: 0; }
+
+  /* Detail panel (shared across pages) */
   #panel {
     position: absolute;
     top: 0;
     right: 0;
+    bottom: 0;
     width: 330px;
     max-width: 92vw;
-    height: 100%;
     overflow-y: auto;
     background: var(--panel);
     border-left: 1px solid var(--border);
     box-shadow: -14px 0 34px rgba(0, 0, 0, .35);
     padding: 18px 18px 28px;
-    z-index: 2;
+    z-index: 5;
   }
   #panel::-webkit-scrollbar { width: 10px; }
   #panel::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 5px; border: 2px solid var(--panel); }
@@ -346,72 +496,120 @@
   #panel .delete-btn:hover { background: #322222; color: #e0a0a0; }
   #panel .error { color: var(--danger); font-size: 12px; margin-top: 10px; }
 
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: 1fr; }
+  }
   @media (max-width: 760px) {
-    #app { flex-direction: column; }
-    #sidebar { flex: 0 0 auto; border-right: none; border-bottom: 1px solid var(--border); }
-    .side-brand { border-bottom: none; }
-    .side-label, .side-foot { display: none; }
+    header { flex-wrap: wrap; }
+    .search-wrap { order: 3; flex: 1 1 100%; margin-left: 0; }
+    .stats { display: none; }
+    #page-graph { flex-direction: column; }
+    #graph-sidebar { flex: 0 0 auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .side-label, .side-foot, #hint { display: none; }
     #tabs { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 2px 8px 10px; }
     .tab-btn { width: auto; flex: 0 0 auto; }
-    .stats, #hint { display: none; }
     #tab-search-wrap { flex: 1 1 auto; }
-    #panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-width: none; height: auto; max-height: 48vh; border-left: none; border-top: 1px solid var(--border); }
+    .model-column { flex-basis: 78vw; width: 78vw; }
+    #panel { top: auto; left: 0; right: 0; width: auto; max-width: none; height: auto; max-height: 48%; border-left: none; border-top: 1px solid var(--border); }
   }
 </style>
 </head>
 <body>
 
 <div id="app">
-  <aside id="sidebar">
-    <div class="side-brand">
+  <header>
+    <div class="brand">
       <svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="5" stroke-linecap="round" opacity="0.55"><line x1="26" y1="34" x2="46" y2="24"/><line x1="46" y1="24" x2="42" y2="54"/><line x1="26" y1="34" x2="42" y2="54"/><line x1="88" y1="22" x2="104" y2="44"/><line x1="104" y1="44" x2="84" y2="48"/><line x1="88" y1="22" x2="84" y2="48"/><line x1="48" y1="88" x2="74" y2="84"/><line x1="74" y1="84" x2="62" y2="106"/><line x1="48" y1="88" x2="62" y2="106"/><line x1="46" y1="24" x2="88" y2="22"/><line x1="42" y1="54" x2="48" y2="88"/><line x1="84" y1="48" x2="74" y2="84"/></g><circle cx="26" cy="34" r="8" fill="#d6d6d6"/><circle cx="46" cy="24" r="6" fill="#8f9bb3"/><circle cx="42" cy="54" r="6" fill="#d6d6d6"/><circle cx="88" cy="22" r="7" fill="#8f9bb3"/><circle cx="104" cy="44" r="6" fill="#d6d6d6"/><circle cx="84" cy="48" r="6" fill="#8f9bb3"/><circle cx="48" cy="88" r="7" fill="#b3a4cc"/><circle cx="74" cy="84" r="6" fill="#b3a4cc"/><circle cx="62" cy="106" r="7" fill="#d6d6d6"/></svg>
-      <strong>HiveMind</strong><span>graph</span>
+      <strong>HiveMind</strong><span>memory</span>
     </div>
-    <div class="side-label">Models</div>
-    <nav id="tabs" role="tablist" aria-label="Models"></nav>
-    <div class="side-foot">Tabs follow key prefixes — save <span class="mono">claude/session-1</span> and a Claude tab appears. New memories show up here automatically.</div>
-  </aside>
-
-  <div id="content">
-    <header>
-      <span class="stats" id="stats"></span>
-      <div class="search-wrap" id="global-search-wrap">
-        <input class="search-input" id="global-search" type="search" placeholder="Search all memories…" aria-label="Search all memories" autocomplete="off" spellcheck="false" />
-        <div id="search-results" hidden></div>
-      </div>
-      <button id="reset-view" type="button">Reset view</button>
-      <button id="refresh" type="button">Refresh</button>
-    </header>
-
-    <div id="tab-tools">
-      <div><span id="tab-title">All memories</span><span id="tab-count"></span></div>
-      <div id="tab-search-wrap">
-        <input class="search-input" id="tab-search" type="search" placeholder="Search in all memories…" aria-label="Search this tab" autocomplete="off" spellcheck="false" />
-      </div>
+    <nav id="page-nav" aria-label="Pages">
+      <button type="button" class="page-btn" data-page="chats">Chats</button>
+      <button type="button" class="page-btn" data-page="graph">Graph</button>
+      <button type="button" class="page-btn" data-page="stats">Stats</button>
+    </nav>
+    <span class="stats" id="stats"></span>
+    <div class="search-wrap" id="global-search-wrap">
+      <input class="search-input" id="global-search" type="search" placeholder="Search all memories…" aria-label="Search all memories" autocomplete="off" spellcheck="false" />
+      <div id="search-results" hidden></div>
     </div>
+    <button id="refresh" type="button">Refresh</button>
+  </header>
 
-    <main>
-      <canvas id="graph"></canvas>
-
-      <div id="empty" hidden>
-        <h2>No memories yet</h2>
-        <p>Save an entry with the API or the browser extension and it will show up here as a node — under a new model tab named after its key prefix. Entries link to their namespace, and to any other entry they mention by key.</p>
-        <pre>curl -X POST http://127.0.0.1:5000/memory/chatgpt/session-1 \
+  <div id="pages">
+    <!-- ------------------------------ Chats page -->
+    <section id="page-chats" class="page">
+      <div id="chats-scroll">
+        <div id="chats-empty" hidden>
+          <h2>No memories yet</h2>
+          <p>Save an entry with the API or the browser extension and it will show up here, under a column named after its key prefix. Entries link to their namespace, and to any other entry they mention by key.</p>
+          <pre>curl -X POST http://127.0.0.1:5000/memory/chatgpt/session-1 \
   -H 'Content-Type: application/json' \
   -d '{"text": "First saved chat"}'
 
 curl -X POST http://127.0.0.1:5000/memory/agent-a/todos \
   -H 'Content-Type: application/json' \
   -d '{"text": "Follow up on chatgpt/session-1"}'</pre>
+        </div>
+        <div id="chats-main" hidden>
+          <p class="section-label">Models — scroll sideways</p>
+          <div id="columns"></div>
+          <div class="section-head"><h2>Recent chats</h2><span id="recent-count"></span></div>
+          <div id="recent-list"></div>
+        </div>
       </div>
+    </section>
 
-      <div id="hint">drag a node to rearrange &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; drag background to pan &nbsp;·&nbsp; double-click to reset view</div>
-
-      <aside id="panel" hidden>
-        <button id="panel-close" type="button" aria-label="Close panel">&times;</button>
-        <div id="panel-body"></div>
+    <!-- ------------------------------ Graph page -->
+    <section id="page-graph" class="page" hidden>
+      <aside id="graph-sidebar">
+        <div class="side-label">Models</div>
+        <nav id="tabs" role="tablist" aria-label="Models"></nav>
+        <div class="side-foot">Tabs follow key prefixes — save <span class="mono">claude/session-1</span> and a Claude tab appears. New memories show up here automatically.</div>
       </aside>
-    </main>
+      <div id="graph-main">
+        <div id="tab-tools">
+          <div><span id="tab-title">All memories</span><span id="tab-count"></span></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div id="tab-search-wrap">
+              <input class="search-input" id="tab-search" type="search" placeholder="Search in all memories…" aria-label="Search this tab" autocomplete="off" spellcheck="false" />
+            </div>
+            <button id="reset-view" type="button">Reset view</button>
+          </div>
+        </div>
+        <main id="stage">
+          <canvas id="graph"></canvas>
+          <div id="empty" hidden>
+            <h2>No memories yet</h2>
+            <p>Save an entry with the API or the browser extension and it will show up here as a node.</p>
+          </div>
+          <div id="hint">drag a node to rearrange &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; drag background to pan &nbsp;·&nbsp; double-click to reset view</div>
+        </main>
+      </div>
+    </section>
+
+    <!-- ------------------------------ Stats page -->
+    <section id="page-stats" class="page" hidden>
+      <div id="stats-scroll">
+        <div id="stat-tiles"></div>
+        <div class="stats-grid">
+          <div class="stats-panel">
+            <h3>By model</h3>
+            <div id="stats-by-model"></div>
+          </div>
+          <div class="stats-panel">
+            <h3>Activity</h3>
+            <div id="stats-activity"></div>
+            <h3>Most connected</h3>
+            <div id="stats-connected"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside id="panel" hidden>
+      <button id="panel-close" type="button" aria-label="Close panel">&times;</button>
+      <div id="panel-body"></div>
+    </aside>
   </div>
 </div>
 
@@ -426,6 +624,11 @@ const panel = document.getElementById("panel");
 const panelBody = document.getElementById("panel-body");
 const statsEl = document.getElementById("stats");
 const emptyEl = document.getElementById("empty");
+const chatsEmptyEl = document.getElementById("chats-empty");
+const chatsMainEl = document.getElementById("chats-main");
+const columnsEl = document.getElementById("columns");
+const recentListEl = document.getElementById("recent-list");
+const recentCountEl = document.getElementById("recent-count");
 const tabsEl = document.getElementById("tabs");
 const tabTitleEl = document.getElementById("tab-title");
 const tabCountEl = document.getElementById("tab-count");
@@ -435,6 +638,7 @@ const resultsEl = document.getElementById("search-results");
 
 const ALL_TAB = "__all__";
 const UNGROUPED_TAB = "__ungrouped__";
+const PAGES = ["chats", "graph", "stats"];
 
 const COLORS = {
   bg: "#1e1e1e",
@@ -444,31 +648,32 @@ const COLORS = {
 };
 
 // Muted avatar tones, picked deterministically per model name — kept
-// desaturated so the tab list reads calm rather than rainbow.
+// desaturated so lists read calm rather than rainbow.
 const AVATAR_COLORS = ["#5b6675", "#6b5d54", "#54685c", "#66586e", "#5d5f6b", "#6e6353", "#515f6d"];
 
 const LOGO_SVG = '<svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="7" stroke-linecap="round" opacity="0.6"><line x1="26" y1="34" x2="46" y2="24"/><line x1="46" y1="24" x2="42" y2="54"/><line x1="26" y1="34" x2="42" y2="54"/><line x1="88" y1="22" x2="104" y2="44"/><line x1="104" y1="44" x2="84" y2="48"/><line x1="88" y1="22" x2="84" y2="48"/><line x1="48" y1="88" x2="74" y2="84"/><line x1="74" y1="84" x2="62" y2="106"/><line x1="48" y1="88" x2="62" y2="106"/><line x1="46" y1="24" x2="88" y2="22"/><line x1="42" y1="54" x2="48" y2="88"/><line x1="84" y1="48" x2="74" y2="84"/></g><circle cx="26" cy="34" r="9" fill="#d6d6d6"/><circle cx="46" cy="24" r="7" fill="#8f9bb3"/><circle cx="42" cy="54" r="7" fill="#d6d6d6"/><circle cx="88" cy="22" r="8" fill="#8f9bb3"/><circle cx="104" cy="44" r="7" fill="#d6d6d6"/><circle cx="84" cy="48" r="7" fill="#8f9bb3"/><circle cx="48" cy="88" r="8" fill="#b3a4cc"/><circle cx="74" cy="84" r="7" fill="#b3a4cc"/><circle cx="62" cy="106" r="8" fill="#d6d6d6"/></svg>';
 
-let nodes = [];              // {id,type,label,parent,degree,namespace,preview,x,y,vx,vy,r}
+let nodes = [];
 let nodeById = new Map();
-let links = [];              // {a, b, kind, from} with node refs
-let adjacency = new Map();   // id -> [{node, kind, via}]
+let links = [];
+let adjacency = new Map();
 let namespaces = [];         // [{name, memories}] from the server ("" = ungrouped)
 let lastCounts = { memories: 0, links: 0 };
-let activeTab = ALL_TAB;
+let activeTab = ALL_TAB;     // graph-page model tab
+let currentPage = "chats";
 let currentView = { own: new Set(), visible: new Set() };
+let columnSearch = {};       // graph-independent: per-model chats-page search text, by tab id
 let view = { x: 0, y: 0, k: 1 };
 let hovered = null;
 let selected = null;
 let dragNode = null;
 let panning = null;
 let fitted = false;
-let userMoved = false;       // true once the user pans/zooms/drags manually
-let alpha = 1;               // simulation "heat": 1 = lively, decays to a floor
+let userMoved = false;
+let alpha = 1;
 let cssW = 0, cssH = 0;
 let panelRenderedFor = "";
 
-// Physics constants (per-tick): nodes repel, springs settle, weak gravity.
 const REPULSION = 4200;
 const SPRING_REST = 118;
 const SPRING_K = 0.012;
@@ -497,7 +702,7 @@ function toWorld(sx, sy) {
 
 function spawnPosition(index) {
   const r = 64 * Math.sqrt(index + 1);
-  const a = index * 2.399963; // golden angle
+  const a = index * 2.399963;
   return { x: Math.cos(a) * r, y: Math.sin(a) * r };
 }
 
@@ -510,7 +715,36 @@ function truncate(s, max) {
   return s.length > max ? s.slice(0, max - 1) + "…" : s;
 }
 
-// ------------------------------------------------------------------ tabs
+function dateTs(node) {
+  const t = Date.parse(node.recordedAt || "");
+  return Number.isNaN(t) ? -Infinity : t;
+}
+
+function fmtDate(node) {
+  const t = dateTs(node);
+  if (t === -Infinity) return "";
+  return new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+function fmtDateTs(t) {
+  if (t === -Infinity) return "—";
+  return new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+function fmtBytes(n) {
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+  return (n / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+// Most recent first; undated entries last, then by key.
+function byRecent(a, b) {
+  const ta = dateTs(a), tb = dateTs(b);
+  if (tb !== ta) return tb - ta;
+  return a.id.localeCompare(b.id);
+}
+
+// ------------------------------------------------------------------ tabs (shared model list)
 
 function tabIdForNamespace(ns) {
   return ns ? ns : UNGROUPED_TAB;
@@ -545,8 +779,8 @@ function avatarHTML(tab) {
 }
 
 // Tab list: "All" first, then models by memory count (ties alphabetical),
-// Ungrouped pinned last. Rebuilt whenever data reloads, so a model whose
-// first key was just saved gets its tab without a page reload.
+// Ungrouped pinned last. A new model gets a tab (and a Chats column) as
+// soon as its first key is saved.
 function sortedTabs() {
   let ungrouped = null;
   const named = [];
@@ -561,6 +795,38 @@ function sortedTabs() {
   return tabs;
 }
 
+function memoriesOfTab(tab) {
+  const ns = namespaceForTab(tab);
+  return nodes.filter((n) => n.type === "memory" && (n.namespace || "") === ns);
+}
+
+// ------------------------------------------------------------------ pages
+
+function showPage(page) {
+  if (!PAGES.includes(page)) page = "chats";
+  currentPage = page;
+  for (const p of PAGES) {
+    document.getElementById("page-" + p).hidden = p !== page;
+  }
+  document.querySelectorAll(".page-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-page") === page);
+  });
+  if (location.hash !== "#" + page) history.replaceState(null, "", "#" + page);
+  if (page === "graph") {
+    resize();
+    if (!fitted && nodes.length) {
+      fitView(); fitted = true;
+      setTimeout(() => { if (!userMoved && currentPage === "graph") fitView(); }, 1600);
+    }
+  }
+}
+
+document.querySelectorAll(".page-btn").forEach((btn) => {
+  btn.addEventListener("click", () => showPage(btn.getAttribute("data-page")));
+});
+
+// ------------------------------------------------------------------ graph view scoping
+
 function computeView() {
   const own = new Set();
   const visible = new Set();
@@ -570,10 +836,9 @@ function computeView() {
   }
   const ns = namespaceForTab(activeTab);
   for (const n of nodes) {
-    if (n.namespace === ns) own.add(n.id); // memories of this model + its folders
+    if (n.namespace === ns) own.add(n.id);
   }
   for (const id of own) visible.add(id);
-  // Memories from other models that link into this one show up as ghosts.
   for (const n of nodes) {
     if (n.type !== "memory" || !own.has(n.id)) continue;
     for (const e of adjacency.get(n.id) || []) {
@@ -603,7 +868,6 @@ function renderTabs() {
   });
 
   tabTitleEl.textContent = tabLabel(activeTab);
-  // "All" shows how many models exist; a model tab shows its memory count.
   let text = activeTab === ALL_TAB
     ? plural(namespaces.length, "model")
     : plural((namespaces.find((n) => tabIdForNamespace(n.name) === activeTab) || { memories: 0 }).memories, "memory");
@@ -626,6 +890,168 @@ function setActiveTab(tab) {
   alpha = Math.max(alpha, 0.45);
 }
 
+// ------------------------------------------------------------------ chats page
+
+function nodeMatches(node, q) {
+  return node.id.toLowerCase().includes(q) ||
+    node.label.toLowerCase().includes(q) ||
+    (node.preview || "").toLowerCase().includes(q);
+}
+
+function chatCardHTML(n) {
+  const date = fmtDate(n);
+  return '<button type="button" class="chat-card" data-chat-key="' + esc(n.id) + '">' +
+    '<span class="card-title">' + esc(n.label) + "</span>" +
+    '<span class="card-key mono">' + esc(n.id) + "</span>" +
+    (n.preview ? '<span class="card-snippet">' + esc(n.preview) + "</span>" : "") +
+    '<span class="card-foot"><span>' + esc(date) + "</span><span>" +
+    (n.degree ? plural(n.degree, "link") : "") + "</span></span></button>";
+}
+
+function columnCardsHTML(tab) {
+  const q = (columnSearch[tab] || "").trim().toLowerCase();
+  let list = memoriesOfTab(tab).sort(byRecent);
+  if (q) list = list.filter((n) => nodeMatches(n, q));
+  if (!list.length) {
+    return '<p class="col-empty">' + (q ? "No chats match." : "No chats yet.") + "</p>";
+  }
+  return list.map(chatCardHTML).join("");
+}
+
+function renderColumnList(tab) {
+  const listEl = [...columnsEl.querySelectorAll("[data-column-list]")]
+    .find((el) => el.getAttribute("data-column-list") === tab);
+  if (listEl) listEl.innerHTML = columnCardsHTML(tab);
+}
+
+function renderColumns() {
+  // Preserve each column's scroll position and any search-box focus
+  // across rebuilds (the page polls for new data in the background).
+  const scrolls = {};
+  columnsEl.querySelectorAll("[data-column-list]").forEach((el) => {
+    scrolls[el.getAttribute("data-column-list")] = el.scrollTop;
+  });
+  const focusedTab = document.activeElement && document.activeElement.getAttribute &&
+    document.activeElement.getAttribute("data-column-search");
+  const selStart = focusedTab ? document.activeElement.selectionStart : null;
+
+  const modelTabs = sortedTabs().filter((t) => t.id !== ALL_TAB);
+  columnsEl.innerHTML = modelTabs.map((t) =>
+    '<section class="model-column" data-column="' + esc(t.id) + '">' +
+      '<div class="col-head">' +
+        '<div class="col-title-row">' + avatarHTML(t.id) +
+          '<span class="col-name">' + esc(tabLabel(t.id)) + "</span>" +
+          '<span class="col-count">' + plural(t.count, "chat") + "</span></div>" +
+        '<input class="search-input col-search" data-column-search="' + esc(t.id) +
+          '" type="search" placeholder="Search ' + esc(tabLabel(t.id)) + '…" aria-label="Search ' +
+          esc(tabLabel(t.id)) + '" value="' + esc(columnSearch[t.id] || "") +
+          '" autocomplete="off" spellcheck="false" />' +
+      "</div>" +
+      '<div class="col-list" data-column-list="' + esc(t.id) + '">' + columnCardsHTML(t.id) + "</div>" +
+    "</section>"
+  ).join("");
+
+  columnsEl.querySelectorAll("[data-column-list]").forEach((el) => {
+    const tab = el.getAttribute("data-column-list");
+    if (scrolls[tab]) el.scrollTop = scrolls[tab];
+  });
+  if (focusedTab) {
+    const input = [...columnsEl.querySelectorAll("[data-column-search]")]
+      .find((el) => el.getAttribute("data-column-search") === focusedTab);
+    if (input) {
+      input.focus();
+      if (selStart !== null) { try { input.setSelectionRange(selStart, selStart); } catch (e) { /* noop */ } }
+    }
+  }
+}
+
+columnsEl.addEventListener("input", (e) => {
+  const input = e.target.closest("[data-column-search]");
+  if (!input) return;
+  const tab = input.getAttribute("data-column-search");
+  columnSearch[tab] = input.value;
+  renderColumnList(tab);
+});
+
+function renderRecent() {
+  const all = nodes.filter((n) => n.type === "memory").sort(byRecent);
+  recentCountEl.textContent = plural(all.length, "chat");
+  recentListEl.innerHTML = all.map((n) => {
+    const date = fmtDate(n);
+    return '<button type="button" class="recent-row" data-chat-key="' + esc(n.id) + '">' +
+      avatarHTML(namespaceOfNode(n) || UNGROUPED_TAB) +
+      '<span class="recent-main"><span class="recent-title">' + esc(n.label) + "</span>" +
+      (n.preview ? '<span class="recent-snippet">' + esc(n.preview) + "</span>" : "") + "</span>" +
+      '<span class="recent-meta"><span class="r-date">' + esc(date) + "</span>" +
+      '<span class="r-key mono">' + esc(n.id) + "</span></span></button>";
+  }).join("");
+}
+
+// ------------------------------------------------------------------ stats page
+
+function renderStats() {
+  const memories = nodes.filter((n) => n.type === "memory");
+  const namedModels = namespaces.filter((n) => n.name !== "").length;
+  const mentionLinks = links.filter((l) => l.kind === "mention").length;
+  const totalSize = memories.reduce((sum, n) => sum + (n.size || 0), 0);
+
+  const tiles = [
+    [memories.length, "Memories"],
+    [namedModels, "Models connected"],
+    [links.length, "Links"],
+    [fmtBytes(totalSize), "Stored data"],
+  ];
+  document.getElementById("stat-tiles").innerHTML = tiles.map((t) =>
+    '<div class="tile"><div class="tile-value">' + esc(t[0]) + '</div><div class="tile-label">' + esc(t[1]) + "</div></div>"
+  ).join("");
+
+  // By model: count, share bar, links touching the model, latest activity.
+  const modelTabs = sortedTabs().filter((t) => t.id !== ALL_TAB);
+  const maxCount = Math.max(1, ...modelTabs.map((t) => t.count));
+  document.getElementById("stats-by-model").innerHTML = modelTabs.length
+    ? modelTabs.map((t) => {
+        const own = memoriesOfTab(t.id);
+        const ownIds = new Set(own.map((n) => n.id));
+        const groupIds = new Set(nodes.filter((n) => n.type === "group" && n.namespace === namespaceForTab(t.id)).map((n) => n.id));
+        const modelLinks = links.filter((l) =>
+          ownIds.has(l.a.id) || ownIds.has(l.b.id) || groupIds.has(l.a.id) || groupIds.has(l.b.id)).length;
+        const latest = own.reduce((mx, n) => Math.max(mx, dateTs(n)), -Infinity);
+        const pct = Math.round((t.count / maxCount) * 100);
+        return '<div class="model-row">' + avatarHTML(t.id) +
+          '<span class="m-name">' + esc(tabLabel(t.id)) + "</span>" +
+          '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
+          '<span class="m-meta">' + plural(t.count, "chat") + " · " + plural(modelLinks, "link") +
+          "<br>latest " + esc(fmtDateTs(latest)) + "</span></div>";
+      }).join("")
+    : '<p class="stats-empty">No models yet.</p>';
+
+  // Activity / provenance.
+  const dated = memories.filter((n) => dateTs(n) !== -Infinity);
+  const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const recent30 = dated.filter((n) => dateTs(n) >= thirtyDaysAgo).length;
+  const viaExtension = memories.filter((n) => (n.source || "").includes("extension")).length;
+  const lines = [
+    ["Dated entries", dated.length + " of " + memories.length],
+    ["Saved in last 30 days", recent30],
+    ["Mention links", mentionLinks],
+    ["Namespace links", links.length - mentionLinks],
+    ["Saved via extension", viaExtension],
+    ["Saved via API / other", memories.length - viaExtension],
+  ];
+  document.getElementById("stats-activity").innerHTML = lines.map((l) =>
+    '<div class="stat-line"><span class="s-label">' + esc(l[0]) + '</span><span class="s-value">' + esc(l[1]) + "</span></div>"
+  ).join("");
+
+  const connected = [...memories].sort((a, b) => b.degree - a.degree || a.id.localeCompare(b.id)).slice(0, 5);
+  document.getElementById("stats-connected").innerHTML = connected.length
+    ? connected.map((n) =>
+        '<button type="button" class="connected-row" data-chat-key="' + esc(n.id) + '">' +
+        '<span class="c-label">' + esc(n.label) + '</span><span class="c-key mono">' + esc(n.id) + "</span>" +
+        '<span class="c-degree">' + plural(n.degree, "link") + "</span></button>"
+      ).join("")
+    : '<p class="stats-empty">No memories yet.</p>';
+}
+
 // ------------------------------------------------------------------ data
 
 function panelSignature(node) {
@@ -646,7 +1072,6 @@ async function loadGraph() {
   lastCounts = data.counts;
   namespaces = data.counts.namespaces || [];
   if (!namespaces.length && data.counts.memories) {
-    // Fallback for an older payload without namespace counts.
     const counts = new Map();
     for (const n of data.nodes) {
       if (n.type !== "memory") continue;
@@ -678,34 +1103,38 @@ async function loadGraph() {
     adjacency.get(l.b.id).push({ node: l.a, kind: l.kind, via: l.kind === "mention" ? (l.from === l.b.id ? "mentions" : "mentioned by") : null });
   }
 
-  // Keep the active tab if its model still exists, else fall back to All.
   const tabIds = new Set(sortedTabs().map((t) => t.id));
   if (!tabIds.has(activeTab)) activeTab = ALL_TAB;
   currentView = computeView();
   renderTabs();
+  renderColumns();
+  renderRecent();
+  renderStats();
 
   statsEl.textContent = plural(lastCounts.memories, "memory") + " · " + plural(lastCounts.links, "link");
+  const hasMemories = lastCounts.memories > 0;
+  chatsEmptyEl.hidden = hasMemories;
+  chatsMainEl.hidden = !hasMemories;
   emptyEl.hidden = nodes.length > 0;
   if (hovered) hovered = nodeById.get(hovered.id) || null;
   if (selected) {
     selected = nodeById.get(selected.id) || null;
-    if (selected && currentView.visible.has(selected.id)) {
+    if (selected && (currentPage !== "graph" || currentView.visible.has(selected.id))) {
       if (panelSignature(selected) !== panelRenderedFor) renderPanel(selected);
     } else {
       selected = null;
       closePanel();
     }
   }
-  if (!fitted && nodes.length) {
+  if (!fitted && nodes.length && currentPage === "graph") {
+    resize();
     fitView(); fitted = true;
-    // Layout expands as physics settles; refit once shortly after load
-    // unless the user has already taken control of the view.
-    setTimeout(() => { if (!userMoved) fitView(); }, 1600);
+    setTimeout(() => { if (!userMoved && currentPage === "graph") fitView(); }, 1600);
   }
-  alpha = Math.max(alpha, 0.65); // warm the simulation back up on new data
+  alpha = Math.max(alpha, 0.65);
 }
 
-// ------------------------------------------------------------------ physics
+// ------------------------------------------------------------------ physics (graph page)
 
 function tick() {
   if (!nodes.length) return;
@@ -752,16 +1181,9 @@ function tick() {
   if (alpha < 0.12) alpha = 0.12;
 }
 
-// ------------------------------------------------------------------ drawing
-
-function nodeMatches(node, q) {
-  return node.id.toLowerCase().includes(q) ||
-    node.label.toLowerCase().includes(q) ||
-    (node.preview || "").toLowerCase().includes(q);
-}
+// ------------------------------------------------------------------ graph drawing
 
 function focusSet() {
-  // Per-tab search wins over hover/selection highlighting.
   const q = tabSearchEl.value.trim().toLowerCase();
   if (q) {
     const set = new Set();
@@ -851,7 +1273,7 @@ function draw() {
   ctx.globalAlpha = 1;
 }
 
-// ------------------------------------------------------------------ view / interaction
+// ------------------------------------------------------------------ graph interaction
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
@@ -898,13 +1320,44 @@ function focusNode(node) {
   alpha = Math.max(alpha, 0.5);
 }
 
-// Jump to a memory wherever it lives: switch to its model's tab if needed,
-// then select it and centre it in the graph.
+function scrollCardIntoView(node) {
+  const card = [...document.querySelectorAll("[data-chat-key]")]
+    .find((el) => el.getAttribute("data-chat-key") === node.id && el.closest("[data-column]"));
+  if (!card) return;
+  card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+  card.classList.add("flash");
+  setTimeout(() => card.classList.remove("flash"), 1800);
+}
+
+// Jump to a memory from anywhere: on the Graph page it switches model tab
+// and centres the node; elsewhere it opens the panel on the Chats page
+// and scrolls the entry's column card into view.
 function gotoNode(node) {
+  if (currentPage !== "graph" && node.type === "memory") {
+    showPage("chats");
+    select(node);
+    scrollCardIntoView(node);
+    return;
+  }
   const tab = namespaceOfNode(node);
   if (tab && tab !== activeTab) setActiveTab(tab);
   select(node);
   focusNode(node);
+}
+
+function openNodeFromCard(node, sourceEl) {
+  select(node);
+  // From Stats, jump to the entry's column on the Chats page. Clicks on
+  // the Chats page itself (columns / recent feed) just open the panel.
+  if (currentPage === "stats") {
+    showPage("chats");
+    scrollCardIntoView(node);
+    return;
+  }
+  if (sourceEl) {
+    sourceEl.classList.add("flash");
+    setTimeout(() => sourceEl.classList.remove("flash"), 1800);
+  }
 }
 
 let downInfo = null;
@@ -974,12 +1427,10 @@ canvas.addEventListener("wheel", (e) => {
 
 canvas.addEventListener("dblclick", () => { fitView(); alpha = Math.max(alpha, 0.5); });
 
-window.addEventListener("resize", resize);
+window.addEventListener("resize", () => { if (currentPage === "graph") resize(); });
 
 // ------------------------------------------------------------------ search
 
-// Global search (top bar): matches keys, labels and entry text previews
-// across every model, with a dropdown of results.
 let searchResults = [];
 let searchIndex = -1;
 
@@ -1072,7 +1523,15 @@ document.addEventListener("pointerdown", (e) => {
   if (!document.getElementById("global-search-wrap").contains(e.target)) resultsEl.hidden = true;
 });
 
-// Per-tab search (tab toolbar): filters/highlights only this tab's graph.
+// Card clicks anywhere (columns, recent feed, stats "most connected").
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-chat-key]");
+  if (!el) return;
+  const node = nodeById.get(el.getAttribute("data-chat-key"));
+  if (node) openNodeFromCard(node, el);
+});
+
+// Per-tab search on the Graph page.
 tabSearchEl.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     const q = tabSearchEl.value.trim().toLowerCase();
@@ -1086,7 +1545,9 @@ tabSearchEl.addEventListener("keydown", (e) => {
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") select(null);
-  const typing = document.activeElement === globalSearchEl || document.activeElement === tabSearchEl;
+  const typing = document.activeElement === globalSearchEl || document.activeElement === tabSearchEl ||
+    (document.activeElement && document.activeElement.hasAttribute &&
+     document.activeElement.hasAttribute("data-column-search"));
   if (e.key === "/" && !typing) {
     e.preventDefault();
     globalSearchEl.focus();
@@ -1217,23 +1678,25 @@ function renderPanel(node) {
     });
 }
 
-// ------------------------------------------------------------------ main loop
+// ------------------------------------------------------------------ main loop / init
 
 document.getElementById("refresh").addEventListener("click", loadGraph);
 document.getElementById("reset-view").addEventListener("click", () => { fitView(); alpha = Math.max(alpha, 0.5); });
 document.getElementById("panel-close").addEventListener("click", () => select(null));
 
 function frame() {
-  tick();
-  draw();
+  if (currentPage === "graph") {
+    tick();
+    draw();
+  }
   requestAnimationFrame(frame);
 }
 
+const initialPage = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "chats";
+showPage(initialPage);
 resize();
 loadGraph();
 requestAnimationFrame(frame);
-// Poll so memories saved elsewhere (extension, agents, curl) appear —
-// including brand-new model tabs — without a manual refresh.
 setInterval(() => { if (!document.hidden) loadGraph(); }, 10000);
 </script>
 </body>

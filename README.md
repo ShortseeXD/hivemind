@@ -38,7 +38,7 @@ It has three parts:
 | Part | File(s) | Role |
 | --- | --- | --- |
 | **API server** | `run_server.py` | Flask HTTP API that stores JSON values under keys |
-| **Web GUI** | `templates/index.html` | Obsidian-style graph with per-model tabs and search, served at `/` |
+| **Web GUI** | `templates/index.html` | Three pages at `/`: Chats (by model), Graph (Obsidian-style web), Stats |
 | **Browser extension** | `manifest.json`, `popup.html`, `popup.js`, `background.js` | "HiveMind" — saves the readable text of the current tab (e.g. a chat with a cloud model) to the API |
 
 Anything that can speak HTTP — a local LLM, a cloud agent, a script, the
@@ -123,47 +123,62 @@ which also means **data is lost when the server restarts** (see
 [Limitations](#security--limitations)). The roadmap section lists persistence
 as the first planned upgrade.
 
-## Web GUI — memory graph
+## Web GUI
 
-<http://localhost:5000> serves a graph view of everything in memory,
-modelled on Obsidian's graph panel: each memory is a dot, and dots that are
-related are joined by lines. The layout is a small physics simulation
-running in the page (nodes repel each other, links act as springs, with a
-weak pull toward the centre), so the graph settles on its own and can be
-rearranged by hand.
+<http://localhost:5000> serves a three-page web UI (top-bar tabs:
+**Chats**, **Graph**, **Stats**). Models/agents are discovered from key
+prefixes (`chatgpt/...`, `agent-a/...`, `claude/...`, plus **Ungrouped**
+for top-level keys), so the more models you connect, the more columns
+and tabs appear — the page polls every 10 seconds and picks new ones up
+on its own (**Refresh** forces it).
 
-![Memory graph GUI](docs/graph.png)
+![HiveMind chats page](docs/chats.png)
 
-- **Nodes** are memory keys (light dots) and namespace folders (slate dots,
-  e.g. `chatgpt` for everything under `chatgpt/`). Bigger dots have more links.
+### Chats (home page)
+
+- **Model columns, sideways scroll:** one column per model, laid out
+  left-to-right in a horizontally scrolling strip. Each column header
+  shows the model name and chat count, with a **search box under the
+  name** that filters only that column's chats.
+- Each column lists that model's long-term saved chats, most recent
+  first (cards show title, key, snippet, date and link count; clicking
+  one opens the detail panel).
+- Underneath, a full-width **Recent chats** feed runs to the end of the
+  page: every model's chats mixed together, newest first.
+
+### Graph
+
+- The Obsidian-style web: each memory is a dot, related dots are joined
+  by lines, laid out by a small physics simulation in the page (nodes
+  repel, links act as springs, weak pull to the centre) that settles on
+  its own and can be rearranged by hand — drag nodes, pan, scroll to
+  zoom, double-click (or **Reset view**) to refit.
 - **Links** come from shared namespaces (`chatgpt/session-1` →
   `chatgpt`) and from mentions: if an entry's text mentions another key —
   in full (`chatgpt/session-1`) or by its leaf name as a whole word
   (`session-2`) — the two are joined. This is the same data returned by
   `GET /graph`.
-- **Drag** a node to rearrange it (its neighbours spring along), drag the
-  background to pan, scroll to zoom, double-click (or **Reset view**) to
-  fit the whole graph again.
-- **Hover** a node to light up it and everything it links to. **Click** it
-  to open a side panel with the entry's text/metadata, its links
-  (clickable — they jump to that node, switching model tab if needed), and
-  a delete button for memories.
-- **Model tabs:** the vertical tab bar on the left holds one tab per
-  model/agent — every top-level key prefix (`chatgpt`, `agent-a`,
-  `claude`, …) plus **All memories** and **Ungrouped** for keys with no
-  prefix. A tab scopes the graph to that model's long-term memory:
-  its own entries and folder are full-strength, while memories from other
-  models that link into it stay visible as dimmed "ghost" nodes. Tabs are
-  derived from the data (`GET /graph` returns per-namespace counts), so
-  the more models you connect, the more tabs appear — save a
-  `claude/session-1` key and a Claude tab shows up on its own (the page
-  polls for new data every 10 seconds; **Refresh** forces it).
-- **Two searches:** the top bar searches *everything* — keys, labels and
-  entry text — with a results dropdown (arrow keys + Enter work;
-  picking a result jumps to that memory's tab and opens it). Each tab
-  also has its own search box in the toolbar above the graph, which
-  filters/highlights only that model's graph as you type (Enter jumps to
-  the first match). Press `/` anywhere to focus the global search.
+- The vertical model tab bar scopes the graph to one model's memory:
+  its own entries are full-strength, memories from other models that
+  link into it stay visible as dimmed "ghost" nodes. Hover lights up a
+  node's neighbourhood; click opens the detail panel (text/metadata,
+  clickable links, delete). The tab toolbar has its own scoped search.
+
+### Stats
+
+- Tiles for total memories, models connected, links and stored size,
+  a **By model** breakdown (chat counts as bars, links per model,
+  latest activity), **Activity** (dated vs undated, last-30-days,
+  mention vs namespace links, extension vs API saves) and a clickable
+  **Most connected** list.
+
+### Search (everywhere)
+
+The top-bar search covers everything — keys, labels and entry text —
+with a keyboard-navigable results dropdown (arrow keys + Enter; `/`
+focuses it). Picking a result jumps to that entry (Chats column/card,
+or model tab + node on the Graph page) and opens it. The detail panel
+is shared across pages.
 
 The GUI is a single self-contained page (`templates/index.html`, vanilla
 JS/canvas, no CDN or build step), so it works offline inside the Docker
@@ -232,7 +247,7 @@ Base URL: `http://127.0.0.1:5000`
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/` | Web GUI — the memory graph (see [Web GUI](#web-gui--memory-graph)) |
+| `GET` | `/` | Web GUI — Chats / Graph / Stats pages (see [Web GUI](#web-gui)) |
 | `GET` | `/api` | Service info and endpoint list (JSON) |
 | `GET` | `/graph` | Graph data for the GUI: nodes, links, counts (JSON) |
 | `GET` | `/health` | `{"status": "ok"}` |
@@ -322,11 +337,11 @@ hivemind/
 ├── icon16.png           # Extension icons
 ├── icon48.png
 ├── templates/
-│   └── index.html       # Web GUI: memory graph with model tabs (canvas physics)
+│   └── index.html       # Web GUI: Chats columns + Graph + Stats pages
 ├── docs/
 │   ├── logo.svg         # Logo (mark used in this README and the GUI header)
 │   ├── logo.png         # Logo, 512px PNG render
-│   └── graph.png        # Screenshot used in this README
+│   └── chats.png        # Screenshot used in this README
 └── LICENSE              # MIT
 ```
 
@@ -361,13 +376,13 @@ these limits before relying on it:
 | Extension won't load | Make sure Developer mode is on and you selected the project **folder** (the one containing `manifest.json`). Chromium-based browsers only. |
 | Saved key returns 404 later | The server was restarted (storage is in-memory) or the key was deleted. See [Limitations](#security--limitations). |
 | Graph page shows "0 memories" | Nothing stored yet (in-memory storage starts empty), or you're looking at a freshly restarted container. Save something via the API/extension, then hit **Refresh**. |
-| A model's tab is missing | Tabs come from key prefixes: a key like `claude/session-1` creates the `claude` tab (top-level keys land in **Ungrouped**). The page polls every 10s; **Refresh** forces an update. |
+| A model's column/tab is missing | Columns and tabs come from key prefixes: a key like `claude/session-1` creates the `claude` column and tab (top-level keys land in **Ungrouped**). The page polls every 10s; **Refresh** forces an update. |
 
 ## Roadmap
 
 Ideas, in rough priority order:
 
-- [x] Web GUI — Obsidian-style memory graph at `/`
+- [x] Web GUI — Chats by model, Graph and Stats pages at `/`
 - [ ] Persistence (SQLite or a JSON file) so memory survives restarts
 - [ ] Optional token authentication for the API
 - [ ] Append/log mode per key instead of overwrite-only snapshots

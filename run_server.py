@@ -83,7 +83,7 @@ def build_graph() -> dict:
             node_id,
             {"id": node_id, "type": node_type, "label": label,
              "parent": parent, "degree": 0, "namespace": namespace,
-             "preview": ""},
+             "preview": "", "recordedAt": "", "source": "", "size": 0},
         )
 
     def add_edge(a, b, kind, frm=None):
@@ -116,6 +116,12 @@ def build_graph() -> dict:
             parent_id = ensure_group(key.rsplit("/", 1)[0])
         node = add_node(key, "memory", label, parent=parent_id)
         node["preview"] = _preview(memory[key])
+        node["size"] = len(json.dumps(memory[key]))
+        if isinstance(memory[key], dict):
+            if isinstance(memory[key].get("recordedAt"), str):
+                node["recordedAt"] = memory[key]["recordedAt"]
+            if isinstance(memory[key].get("source"), str):
+                node["source"] = memory[key]["source"]
         if parent_id:
             add_edge(key, parent_id, "namespace")
 
