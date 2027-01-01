@@ -38,7 +38,7 @@ It has three parts:
 | Part | File(s) | Role |
 | --- | --- | --- |
 | **API server** | `run_server.py` | Flask HTTP API that stores JSON values under keys |
-| **Web GUI** | `templates/index.html` | Obsidian-style graph of all memories and their links, served at `/` |
+| **Web GUI** | `templates/index.html` | Obsidian-style graph with per-model tabs and search, served at `/` |
 | **Browser extension** | `manifest.json`, `popup.html`, `popup.js`, `background.js` | "Engram" — saves the readable text of the current tab (e.g. a chat with a cloud model) to the API |
 
 Anything that can speak HTTP — a local LLM, a cloud agent, a script, the
@@ -146,9 +146,24 @@ rearranged by hand.
   fit the whole graph again.
 - **Hover** a node to light up it and everything it links to. **Click** it
   to open a side panel with the entry's text/metadata, its links
-  (clickable — they jump to that node), and a delete button for memories.
-- The search box dims everything that doesn't match as you type; **Refresh**
-  re-reads `/graph` while keeping node positions where they are.
+  (clickable — they jump to that node, switching model tab if needed), and
+  a delete button for memories.
+- **Model tabs:** the vertical tab bar on the left holds one tab per
+  model/agent — every top-level key prefix (`chatgpt`, `agent-a`,
+  `claude`, …) plus **All memories** and **Ungrouped** for keys with no
+  prefix. A tab scopes the graph to that model's long-term memory:
+  its own entries and folder are full-strength, while memories from other
+  models that link into it stay visible as dimmed "ghost" nodes. Tabs are
+  derived from the data (`GET /graph` returns per-namespace counts), so
+  the more models you connect, the more tabs appear — save a
+  `claude/session-1` key and a Claude tab shows up on its own (the page
+  polls for new data every 10 seconds; **Refresh** forces it).
+- **Two searches:** the top bar searches *everything* — keys, labels and
+  entry text — with a results dropdown (arrow keys + Enter work;
+  picking a result jumps to that memory's tab and opens it). Each tab
+  also has its own search box in the toolbar above the graph, which
+  filters/highlights only that model's graph as you type (Enter jumps to
+  the first match). Press `/` anywhere to focus the global search.
 
 The GUI is a single self-contained page (`templates/index.html`, vanilla
 JS/canvas, no CDN or build step), so it works offline inside the Docker
@@ -307,7 +322,7 @@ engram/
 ├── icon16.png           # Extension icons
 ├── icon48.png
 ├── templates/
-│   └── index.html       # Web GUI: Obsidian-style memory graph (canvas physics)
+│   └── index.html       # Web GUI: memory graph with model tabs (canvas physics)
 ├── docs/
 │   ├── logo.svg         # Logo (mark used in this README and the GUI header)
 │   ├── logo.png         # Logo, 512px PNG render
@@ -346,6 +361,7 @@ these limits before relying on it:
 | Extension won't load | Make sure Developer mode is on and you selected the project **folder** (the one containing `manifest.json`). Chromium-based browsers only. |
 | Saved key returns 404 later | The server was restarted (storage is in-memory) or the key was deleted. See [Limitations](#security--limitations). |
 | Graph page shows "0 memories" | Nothing stored yet (in-memory storage starts empty), or you're looking at a freshly restarted container. Save something via the API/extension, then hit **Refresh**. |
+| A model's tab is missing | Tabs come from key prefixes: a key like `claude/session-1` creates the `claude` tab (top-level keys land in **Ungrouped**). The page polls every 10s; **Refresh** forces an update. |
 
 ## Roadmap
 

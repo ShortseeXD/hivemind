@@ -8,12 +8,14 @@
   :root {
     --bg: #1e1e1e;
     --panel: #232323;
+    --sidebar: #202020;
     --inset: #161616;
     --border: #2e2e2e;
     --border-strong: #383838;
     --text: #d9d9d9;
     --muted: #8f8f8f;
     --faint: #666;
+    --accent: #a882ff;
     --link: #b7a6e8;
     --danger: #cc7a7a;
   }
@@ -22,8 +24,6 @@
   html, body { height: 100%; }
   body {
     margin: 0;
-    display: flex;
-    flex-direction: column;
     height: 100vh;
     height: 100dvh;
     background: var(--bg);
@@ -32,25 +32,6 @@
     overflow: hidden;
   }
   .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Consolas, monospace; }
-
-  header {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 7px 12px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-    z-index: 3;
-  }
-  .brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-  .brand svg { width: 19px; height: 19px; align-self: center; flex: 0 0 auto; }
-  .brand strong { font-size: 13px; font-weight: 600; letter-spacing: .01em; }
-  .brand span { color: var(--faint); font-size: 12px; }
-  .tools { display: flex; align-items: center; gap: 8px; }
-  .stats { color: var(--faint); font-size: 12px; white-space: nowrap; }
-
   button {
     font: inherit;
     font-size: 12px;
@@ -65,20 +46,182 @@
   button:hover { background: #2b2b2b; color: #eee; }
   button:active { background: #333; }
 
-  #search {
+  #app { display: flex; height: 100%; }
+
+  /* ---------------------------------------------------------- sidebar / model tabs */
+  #sidebar {
+    flex: 0 0 218px;
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    min-height: 0;
+  }
+  .side-brand {
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .side-brand svg { width: 22px; height: 22px; flex: 0 0 auto; }
+  .side-brand strong { font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+  .side-brand span { color: var(--faint); font-size: 12px; }
+  .side-label {
+    flex: 0 0 auto;
+    padding: 14px 16px 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--faint);
+  }
+  #tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 8px;
+    overflow-y: auto;
+  }
+  #tabs::-webkit-scrollbar { width: 8px; }
+  #tabs::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #c6c6c6;
+    font-size: 13px;
+    text-align: left;
+  }
+  .tab-btn:hover { background: #272727; color: #eee; }
+  .tab-btn.active {
+    background: #2d2d2d;
+    color: #f2f2f2;
+    border-color: #383838;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .avatar {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #ececec;
+  }
+  .avatar svg { width: 14px; height: 14px; }
+  .tab-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-count { font-size: 11px; color: var(--faint); }
+  .tab-btn.active .tab-count { color: var(--muted); }
+  .side-foot {
+    margin-top: auto;
+    padding: 12px 16px 2px;
+    font-size: 11px;
+    line-height: 1.55;
+    color: #5f5f5f;
+  }
+
+  /* ---------------------------------------------------------- main column */
+  #content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  header {
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    z-index: 4;
+  }
+  .stats { color: var(--faint); font-size: 12px; white-space: nowrap; }
+
+  .search-input {
     font: inherit;
     font-size: 12px;
-    width: 190px;
-    max-width: 38vw;
-    padding: 4px 9px;
+    width: 100%;
+    padding: 5px 9px;
     color: var(--text);
     background: var(--inset);
     border: 1px solid var(--border-strong);
     border-radius: 6px;
     outline: none;
   }
-  #search::placeholder { color: #6f6f6f; }
-  #search:focus { border-color: #5b4d8a; }
+  .search-input::placeholder { color: #6f6f6f; }
+  .search-input:focus { border-color: #5b4d8a; }
+
+  .search-wrap { position: relative; flex: 1 1 auto; max-width: 480px; margin-left: auto; }
+  #search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 330px;
+    overflow-y: auto;
+    background: #262626;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .45);
+    z-index: 6;
+  }
+  #search-results::-webkit-scrollbar { width: 8px; }
+  #search-results::-webkit-scrollbar-thumb { background: #3d3d3d; border-radius: 4px; }
+  .result-row {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 11px;
+    border: none;
+    border-bottom: 1px solid #303030;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    white-space: normal;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row:hover, .result-row.highlight { background: #303030; }
+  .result-row .r-top { display: flex; align-items: baseline; gap: 8px; }
+  .result-row .r-label { font-size: 13px; font-weight: 500; color: #e8e8e8; overflow-wrap: anywhere; }
+  .result-row .r-ns {
+    flex: 0 0 auto;
+    font-size: 10px;
+    color: var(--muted);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 0 5px;
+  }
+  .result-row .r-key { display: block; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+  .result-row .r-snippet {
+    font-size: 12px;
+    color: #9a9a9a;
+    margin-top: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .no-results { padding: 10px 12px; font-size: 12px; color: var(--muted); }
+
+  #tab-tools {
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  #tab-title { font-size: 13px; font-weight: 600; color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tab-count { font-size: 12px; color: var(--faint); margin-left: 8px; white-space: nowrap; }
+  #tab-search-wrap { flex: 0 1 210px; }
 
   main { position: relative; flex: 1 1 auto; min-height: 0; }
   #graph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
@@ -107,7 +250,7 @@
     pointer-events: none;
   }
   #empty h2 { font-size: 15px; font-weight: 600; color: #c4c4c4; margin: 0 0 6px; }
-  #empty p { color: var(--muted); margin: 0 0 16px; max-width: 440px; }
+  #empty p { color: var(--muted); margin: 0 0 16px; max-width: 460px; }
   #empty pre {
     pointer-events: auto;
     text-align: left;
@@ -203,47 +346,74 @@
   #panel .delete-btn:hover { background: #322222; color: #e0a0a0; }
   #panel .error { color: var(--danger); font-size: 12px; margin-top: 10px; }
 
-  @media (max-width: 640px) {
+  @media (max-width: 760px) {
+    #app { flex-direction: column; }
+    #sidebar { flex: 0 0 auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .side-brand { border-bottom: none; }
+    .side-label, .side-foot { display: none; }
+    #tabs { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 2px 8px 10px; }
+    .tab-btn { width: auto; flex: 0 0 auto; }
     .stats, #hint { display: none; }
-    #search { width: 130px; }
+    #tab-search-wrap { flex: 1 1 auto; }
     #panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-width: none; height: auto; max-height: 48vh; border-left: none; border-top: 1px solid var(--border); }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand"><svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="5" stroke-linecap="round" opacity="0.55"><line x1="63" y1="62" x2="34" y2="34"/><line x1="63" y1="62" x2="92" y2="26"/><line x1="63" y1="62" x2="102" y2="74"/><line x1="63" y1="62" x2="78" y2="100"/><line x1="63" y1="62" x2="36" y2="94"/><line x1="63" y1="62" x2="18" y2="62"/></g><circle cx="63" cy="62" r="19" fill="none" stroke="#a882ff" stroke-width="3" opacity="0.35"/><circle cx="34" cy="34" r="8" fill="#c9c9c9"/><circle cx="92" cy="26" r="6" fill="#8f9bb3"/><circle cx="102" cy="74" r="9" fill="#c9c9c9"/><circle cx="78" cy="100" r="7" fill="#8f9bb3"/><circle cx="36" cy="94" r="6" fill="#c9c9c9"/><circle cx="18" cy="62" r="5" fill="#8f9bb3"/><circle cx="63" cy="62" r="12" fill="#a882ff"/></svg><strong>Engram</strong><span>graph</span></div>
-  <div class="tools">
-    <input id="search" type="search" placeholder="Search memories…" autocomplete="off" spellcheck="false" />
-    <span class="stats" id="stats"></span>
-    <button id="reset-view" type="button">Reset view</button>
-    <button id="refresh" type="button">Refresh</button>
-  </div>
-</header>
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-brand">
+      <svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="5" stroke-linecap="round" opacity="0.55"><line x1="63" y1="62" x2="34" y2="34"/><line x1="63" y1="62" x2="92" y2="26"/><line x1="63" y1="62" x2="102" y2="74"/><line x1="63" y1="62" x2="78" y2="100"/><line x1="63" y1="62" x2="36" y2="94"/><line x1="63" y1="62" x2="18" y2="62"/><line x1="34" y1="34" x2="92" y2="26"/><line x1="102" y1="74" x2="78" y2="100"/><line x1="36" y1="94" x2="18" y2="62"/></g><circle cx="63" cy="62" r="18" fill="none" stroke="#a882ff" stroke-width="3" opacity="0.35"/><circle cx="34" cy="34" r="8" fill="#c9c9c9"/><circle cx="92" cy="26" r="6" fill="#8f9bb3"/><circle cx="102" cy="74" r="9" fill="#c9c9c9"/><circle cx="78" cy="100" r="7" fill="#8f9bb3"/><circle cx="36" cy="94" r="6" fill="#c9c9c9"/><circle cx="18" cy="62" r="5" fill="#8f9bb3"/><circle cx="63" cy="62" r="12" fill="#a882ff"/></svg>
+      <strong>Engram</strong><span>graph</span>
+    </div>
+    <div class="side-label">Models</div>
+    <nav id="tabs" role="tablist" aria-label="Models"></nav>
+    <div class="side-foot">Tabs follow key prefixes — save <span class="mono">claude/session-1</span> and a Claude tab appears. New memories show up here automatically.</div>
+  </aside>
 
-<main>
-  <canvas id="graph"></canvas>
+  <div id="content">
+    <header>
+      <span class="stats" id="stats"></span>
+      <div class="search-wrap" id="global-search-wrap">
+        <input class="search-input" id="global-search" type="search" placeholder="Search all memories…" aria-label="Search all memories" autocomplete="off" spellcheck="false" />
+        <div id="search-results" hidden></div>
+      </div>
+      <button id="reset-view" type="button">Reset view</button>
+      <button id="refresh" type="button">Refresh</button>
+    </header>
 
-  <div id="empty" hidden>
-    <h2>No memories yet</h2>
-    <p>Save an entry with the API or the browser extension and it will show up here as a node. Entries link to their namespace, and to any other entry they mention by key.</p>
-    <pre>curl -X POST http://127.0.0.1:5000/memory/chatgpt/session-1 \
+    <div id="tab-tools">
+      <div><span id="tab-title">All memories</span><span id="tab-count"></span></div>
+      <div id="tab-search-wrap">
+        <input class="search-input" id="tab-search" type="search" placeholder="Search in all memories…" aria-label="Search this tab" autocomplete="off" spellcheck="false" />
+      </div>
+    </div>
+
+    <main>
+      <canvas id="graph"></canvas>
+
+      <div id="empty" hidden>
+        <h2>No memories yet</h2>
+        <p>Save an entry with the API or the browser extension and it will show up here as a node — under a new model tab named after its key prefix. Entries link to their namespace, and to any other entry they mention by key.</p>
+        <pre>curl -X POST http://127.0.0.1:5000/memory/chatgpt/session-1 \
   -H 'Content-Type: application/json' \
   -d '{"text": "First saved chat"}'
 
 curl -X POST http://127.0.0.1:5000/memory/agent-a/todos \
   -H 'Content-Type: application/json' \
   -d '{"text": "Follow up on chatgpt/session-1"}'</pre>
+      </div>
+
+      <div id="hint">drag a node to rearrange &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; drag background to pan &nbsp;·&nbsp; double-click to reset view</div>
+
+      <aside id="panel" hidden>
+        <button id="panel-close" type="button" aria-label="Close panel">&times;</button>
+        <div id="panel-body"></div>
+      </aside>
+    </main>
   </div>
-
-  <div id="hint">drag a node to rearrange &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; drag background to pan &nbsp;·&nbsp; double-click to reset view</div>
-
-  <aside id="panel" hidden>
-    <button id="panel-close" type="button" aria-label="Close panel">&times;</button>
-    <div id="panel-body"></div>
-  </aside>
-</main>
+</div>
 
 <script>
 "use strict";
@@ -256,7 +426,15 @@ const panel = document.getElementById("panel");
 const panelBody = document.getElementById("panel-body");
 const statsEl = document.getElementById("stats");
 const emptyEl = document.getElementById("empty");
-const searchEl = document.getElementById("search");
+const tabsEl = document.getElementById("tabs");
+const tabTitleEl = document.getElementById("tab-title");
+const tabCountEl = document.getElementById("tab-count");
+const tabSearchEl = document.getElementById("tab-search");
+const globalSearchEl = document.getElementById("global-search");
+const resultsEl = document.getElementById("search-results");
+
+const ALL_TAB = "__all__";
+const UNGROUPED_TAB = "__ungrouped__";
 
 const COLORS = {
   bg: "#1e1e1e",
@@ -265,10 +443,20 @@ const COLORS = {
   selected: "#a882ff",
 };
 
-let nodes = [];              // {id,type,label,parent,degree,x,y,vx,vy,r}
+// Muted avatar tones, picked deterministically per model name — kept
+// desaturated so the tab list reads calm rather than rainbow.
+const AVATAR_COLORS = ["#5b6675", "#6b5d54", "#54685c", "#66586e", "#5d5f6b", "#6e6353", "#515f6d"];
+
+const LOGO_SVG = '<svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="7" stroke-linecap="round" opacity="0.6"><line x1="63" y1="62" x2="34" y2="34"/><line x1="63" y1="62" x2="92" y2="26"/><line x1="63" y1="62" x2="102" y2="74"/><line x1="63" y1="62" x2="78" y2="100"/><line x1="63" y1="62" x2="36" y2="94"/><line x1="63" y1="62" x2="18" y2="62"/></g><circle cx="63" cy="62" r="12" fill="#a882ff"/><circle cx="34" cy="34" r="9" fill="#c9c9c9"/><circle cx="92" cy="26" r="7" fill="#8f9bb3"/><circle cx="102" cy="74" r="10" fill="#c9c9c9"/><circle cx="78" cy="100" r="8" fill="#8f9bb3"/><circle cx="36" cy="94" r="7" fill="#c9c9c9"/><circle cx="18" cy="62" r="6" fill="#8f9bb3"/></svg>';
+
+let nodes = [];              // {id,type,label,parent,degree,namespace,preview,x,y,vx,vy,r}
 let nodeById = new Map();
-let links = [];              // {a, b, kind} with node refs
-let adjacency = new Map();   // id -> [{node, kind}]
+let links = [];              // {a, b, kind, from} with node refs
+let adjacency = new Map();   // id -> [{node, kind, via}]
+let namespaces = [];         // [{name, memories}] from the server ("" = ungrouped)
+let lastCounts = { memories: 0, links: 0 };
+let activeTab = ALL_TAB;
+let currentView = { own: new Set(), visible: new Set() };
 let view = { x: 0, y: 0, k: 1 };
 let hovered = null;
 let selected = null;
@@ -278,11 +466,11 @@ let fitted = false;
 let userMoved = false;       // true once the user pans/zooms/drags manually
 let alpha = 1;               // simulation "heat": 1 = lively, decays to a floor
 let cssW = 0, cssH = 0;
+let panelRenderedFor = "";
 
-// Tunable physics constants (per-tick, tuned by feel against the reference
-// graph behaviours: nodes repel, springs settle, weak gravity to centre).
-const REPULSION = 4200;      // Coulomb-ish charge strength
-const SPRING_REST = 118;     // preferred link length, px in world units
+// Physics constants (per-tick): nodes repel, springs settle, weak gravity.
+const REPULSION = 4200;
+const SPRING_REST = 118;
 const SPRING_K = 0.012;
 const GRAVITY = 0.0022;
 const DAMPING = 0.88;
@@ -307,15 +495,142 @@ function toWorld(sx, sy) {
   return { x: (sx - view.x) / view.k, y: (sy - view.y) / view.k };
 }
 
-// Deterministic sunflower-spiral spawn position, so first paint doesn't
-// depend on Math.random and new nodes arrive near the middle-ish.
 function spawnPosition(index) {
   const r = 64 * Math.sqrt(index + 1);
   const a = index * 2.399963; // golden angle
   return { x: Math.cos(a) * r, y: Math.sin(a) * r };
 }
 
+function plural(n, word) {
+  const form = n === 1 ? word : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + "ies" : word + "s";
+  return n + " " + form;
+}
+
+function truncate(s, max) {
+  return s.length > max ? s.slice(0, max - 1) + "…" : s;
+}
+
+// ------------------------------------------------------------------ tabs
+
+function tabIdForNamespace(ns) {
+  return ns ? ns : UNGROUPED_TAB;
+}
+
+function namespaceForTab(tab) {
+  return tab === UNGROUPED_TAB ? "" : tab;
+}
+
+function tabLabel(tab) {
+  if (tab === ALL_TAB) return "All memories";
+  if (tab === UNGROUPED_TAB) return "Ungrouped";
+  return tab;
+}
+
+function namespaceOfNode(node) {
+  if (node.type !== "memory") return null;
+  return tabIdForNamespace(node.namespace || "");
+}
+
+function avatarColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+
+function avatarHTML(tab) {
+  if (tab === ALL_TAB) return '<span class="avatar" style="background:#2e2e2e">' + LOGO_SVG + "</span>";
+  const label = tabLabel(tab);
+  const initial = tab === UNGROUPED_TAB ? "?" : label.charAt(0).toUpperCase();
+  return '<span class="avatar" style="background:' + avatarColor(label) + '">' + esc(initial) + "</span>";
+}
+
+// Tab list: "All" first, then models by memory count (ties alphabetical),
+// Ungrouped pinned last. Rebuilt whenever data reloads, so a model whose
+// first key was just saved gets its tab without a page reload.
+function sortedTabs() {
+  let ungrouped = null;
+  const named = [];
+  for (const ns of namespaces) {
+    const entry = { id: tabIdForNamespace(ns.name), count: ns.memories };
+    if (ns.name === "") ungrouped = entry;
+    else named.push(entry);
+  }
+  named.sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+  const tabs = [{ id: ALL_TAB, count: lastCounts.memories }, ...named];
+  if (ungrouped) tabs.push(ungrouped);
+  return tabs;
+}
+
+function computeView() {
+  const own = new Set();
+  const visible = new Set();
+  if (activeTab === ALL_TAB) {
+    for (const n of nodes) { own.add(n.id); visible.add(n.id); }
+    return { own, visible };
+  }
+  const ns = namespaceForTab(activeTab);
+  for (const n of nodes) {
+    if (n.namespace === ns) own.add(n.id); // memories of this model + its folders
+  }
+  for (const id of own) visible.add(id);
+  // Memories from other models that link into this one show up as ghosts.
+  for (const n of nodes) {
+    if (n.type !== "memory" || !own.has(n.id)) continue;
+    for (const e of adjacency.get(n.id) || []) {
+      if (e.node.type === "memory") visible.add(e.node.id);
+    }
+  }
+  return { own, visible };
+}
+
+function ghostCount() {
+  let c = 0;
+  for (const id of currentView.visible) if (!currentView.own.has(id)) c++;
+  return c;
+}
+
+function renderTabs() {
+  const tabs = sortedTabs();
+  tabsEl.innerHTML = tabs.map((t) =>
+    '<button type="button" class="tab-btn' + (t.id === activeTab ? " active" : "") +
+    '" data-tab="' + esc(t.id) + '" role="tab" aria-selected="' + (t.id === activeTab) + '">' +
+    avatarHTML(t.id) +
+    '<span class="tab-name">' + esc(tabLabel(t.id)) + "</span>" +
+    '<span class="tab-count">' + t.count + "</span></button>"
+  ).join("");
+  tabsEl.querySelectorAll("[data-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => setActiveTab(btn.getAttribute("data-tab")));
+  });
+
+  tabTitleEl.textContent = tabLabel(activeTab);
+  // "All" shows how many models exist; a model tab shows its memory count.
+  let text = activeTab === ALL_TAB
+    ? plural(namespaces.length, "model")
+    : plural((namespaces.find((n) => tabIdForNamespace(n.name) === activeTab) || { memories: 0 }).memories, "memory");
+  const ghosts = ghostCount();
+  if (ghosts) text += " · " + ghosts + " linked from other models";
+  tabCountEl.textContent = text;
+  tabSearchEl.placeholder = activeTab === ALL_TAB
+    ? "Search in all memories…"
+    : "Search in " + tabLabel(activeTab) + "…";
+}
+
+function setActiveTab(tab) {
+  activeTab = tab;
+  tabSearchEl.value = "";
+  currentView = computeView();
+  renderTabs();
+  if (selected && !currentView.visible.has(selected.id)) select(null);
+  hovered = null;
+  fitView();
+  alpha = Math.max(alpha, 0.45);
+}
+
 // ------------------------------------------------------------------ data
+
+function panelSignature(node) {
+  return lastCounts.memories + "/" + lastCounts.links + "/" + (node ? node.degree : "");
+}
 
 async function loadGraph() {
   let data;
@@ -326,6 +641,19 @@ async function loadGraph() {
   } catch (err) {
     statsEl.textContent = "server unreachable";
     return;
+  }
+
+  lastCounts = data.counts;
+  namespaces = data.counts.namespaces || [];
+  if (!namespaces.length && data.counts.memories) {
+    // Fallback for an older payload without namespace counts.
+    const counts = new Map();
+    for (const n of data.nodes) {
+      if (n.type !== "memory") continue;
+      const ns = n.namespace || "";
+      counts.set(ns, (counts.get(ns) || 0) + 1);
+    }
+    namespaces = [...counts.entries()].map(([name, memories]) => ({ name, memories }));
   }
 
   const previous = new Map(nodes.map((n) => [n.id, n]));
@@ -346,25 +674,31 @@ async function loadGraph() {
 
   adjacency = new Map(nodes.map((n) => [n.id, []]));
   for (const l of links) {
-    // Direction matters for the panel copy ("mentions" vs "mentioned by").
     adjacency.get(l.a.id).push({ node: l.b, kind: l.kind, via: l.kind === "mention" ? (l.from === l.a.id ? "mentions" : "mentioned by") : null });
     adjacency.get(l.b.id).push({ node: l.a, kind: l.kind, via: l.kind === "mention" ? (l.from === l.b.id ? "mentions" : "mentioned by") : null });
   }
 
-  const { memories, links: linkCount } = data.counts;
-  statsEl.textContent =
-    memories + (memories === 1 ? " memory" : " memories") + " · " +
-    linkCount + (linkCount === 1 ? " link" : " links");
+  // Keep the active tab if its model still exists, else fall back to All.
+  const tabIds = new Set(sortedTabs().map((t) => t.id));
+  if (!tabIds.has(activeTab)) activeTab = ALL_TAB;
+  currentView = computeView();
+  renderTabs();
+
+  statsEl.textContent = plural(lastCounts.memories, "memory") + " · " + plural(lastCounts.links, "link");
   emptyEl.hidden = nodes.length > 0;
   if (hovered) hovered = nodeById.get(hovered.id) || null;
   if (selected) {
     selected = nodeById.get(selected.id) || null;
-    if (selected) renderPanel(selected);
-    else closePanel();
+    if (selected && currentView.visible.has(selected.id)) {
+      if (panelSignature(selected) !== panelRenderedFor) renderPanel(selected);
+    } else {
+      selected = null;
+      closePanel();
+    }
   }
   if (!fitted && nodes.length) {
     fitView(); fitted = true;
-    // The layout expands as physics settles; refit once shortly after load
+    // Layout expands as physics settles; refit once shortly after load
     // unless the user has already taken control of the view.
     setTimeout(() => { if (!userMoved) fitView(); }, 1600);
   }
@@ -378,7 +712,6 @@ function tick() {
   const cx = (cssW / 2 - view.x) / view.k;
   const cy = (cssH / 2 - view.y) / view.k;
 
-  // Node-node repulsion (O(n^2) — fine at personal-vault scale).
   for (let i = 0; i < nodes.length; i++) {
     const a = nodes[i];
     for (let j = i + 1; j < nodes.length; j++) {
@@ -386,7 +719,7 @@ function tick() {
       let dx = b.x - a.x;
       let dy = b.y - a.y;
       let d2 = dx * dx + dy * dy;
-      if (d2 < 0.01) { dx = 0.1; dy = 0.1; d2 = 0.02; } // coincident: nudge apart
+      if (d2 < 0.01) { dx = 0.1; dy = 0.1; d2 = 0.02; }
       const d = Math.sqrt(d2);
       const f = Math.min(REPULSION / d2, 2.5) * alpha;
       const ux = dx / d, uy = dy / d;
@@ -395,7 +728,6 @@ function tick() {
     }
   }
 
-  // Springs along links.
   for (const l of links) {
     const dx = l.b.x - l.a.x;
     const dy = l.b.y - l.a.y;
@@ -406,7 +738,6 @@ function tick() {
     l.b.vx -= ux * f; l.b.vy -= uy * f;
   }
 
-  // Weak gravity toward the middle + integrate with damping.
   for (const n of nodes) {
     if (n === dragNode) { n.vx = 0; n.vy = 0; continue; }
     n.vx += (cx - n.x) * GRAVITY * alpha;
@@ -418,30 +749,32 @@ function tick() {
   }
 
   alpha *= 0.995;
-  if (alpha < 0.12) alpha = 0.12; // never fully settles: faint drift, like Obsidian
+  if (alpha < 0.12) alpha = 0.12;
 }
 
 // ------------------------------------------------------------------ drawing
 
+function nodeMatches(node, q) {
+  return node.id.toLowerCase().includes(q) ||
+    node.label.toLowerCase().includes(q) ||
+    (node.preview || "").toLowerCase().includes(q);
+}
+
 function focusSet() {
-  // Returns null (everything normal) or a Set of ids to keep bright.
-  const q = searchEl.value.trim().toLowerCase();
+  // Per-tab search wins over hover/selection highlighting.
+  const q = tabSearchEl.value.trim().toLowerCase();
   if (q) {
     const set = new Set();
     for (const n of nodes) {
-      if (n.id.toLowerCase().includes(q) || n.label.toLowerCase().includes(q)) set.add(n.id);
+      if (currentView.own.has(n.id) && n.type === "memory" && nodeMatches(n, q)) set.add(n.id);
     }
     return set;
   }
   const active = hovered || selected;
-  if (!active) return null;
+  if (!active || !currentView.visible.has(active.id)) return null;
   const set = new Set([active.id]);
   for (const e of adjacency.get(active.id) || []) set.add(e.node.id);
   return set;
-}
-
-function truncate(s, max) {
-  return s.length > max ? s.slice(0, max - 1) + "…" : s;
 }
 
 function draw() {
@@ -454,25 +787,31 @@ function draw() {
   const active = hovered || selected;
   const focus = focusSet();
   const k = view.k;
+  const { own, visible } = currentView;
+  const isGhost = (n) => activeTab !== ALL_TAB && !own.has(n.id);
 
-  // Links first, underneath the nodes.
   ctx.lineWidth = 1 / k;
   for (const l of links) {
+    if (!visible.has(l.a.id) || !visible.has(l.b.id)) continue;
     const hot = active && (l.a === active || l.b === active);
     const dim = focus && !(focus.has(l.a.id) && focus.has(l.b.id));
-    ctx.strokeStyle = hot ? "rgba(255,255,255,0.5)" : dim ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.11)";
+    const ghostEdge = isGhost(l.a) || isGhost(l.b);
+    ctx.strokeStyle = hot ? "rgba(255,255,255,0.5)"
+      : dim ? "rgba(255,255,255,0.05)"
+      : ghostEdge ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.11)";
     ctx.beginPath();
     ctx.moveTo(l.a.x, l.a.y);
     ctx.lineTo(l.b.x, l.b.y);
     ctx.stroke();
   }
 
-  // Nodes.
   for (const n of nodes) {
+    if (!visible.has(n.id)) continue;
     const dim = focus && !focus.has(n.id);
-    ctx.globalAlpha = dim ? 0.34 : 1;
+    const ghost = isGhost(n);
+    ctx.globalAlpha = (dim ? 0.34 : 1) * (ghost ? 0.45 : 1);
     ctx.beginPath();
-    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.arc(n.x, n.y, n.r * (ghost ? 0.78 : 1), 0, Math.PI * 2);
     ctx.fillStyle = n === selected ? COLORS.selected
       : n.type === "group" ? COLORS.group : COLORS.memory;
     ctx.fill();
@@ -486,15 +825,15 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
-  // Labels: always for groups, otherwise only for the active neighbourhood,
-  // search hits, and the most-connected memories — keeps the map readable.
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
   for (const n of nodes) {
+    if (!visible.has(n.id)) continue;
     const isActive = n === active;
     const inFocus = focus && focus.has(n.id);
-    const show = isActive || (searchEl.value.trim() && inFocus) ||
-      (!active && !searchEl.value.trim() && (n.type === "group" || n.degree >= 7)) ||
+    const searching = !!tabSearchEl.value.trim();
+    const show = isActive || (searching && inFocus) ||
+      (!active && !searching && (n.type === "group" || n.degree >= 7)) ||
       (active && inFocus);
     if (!show) continue;
     const dim = focus && !inFocus;
@@ -502,7 +841,7 @@ function draw() {
     ctx.font = (isActive ? "500 " : "") + size + "px system-ui, sans-serif";
     const y = n.y - n.r - 6 / k;
     const text = truncate(n.label, 42);
-    ctx.globalAlpha = dim ? 0.35 : 1;
+    ctx.globalAlpha = (dim ? 0.35 : 1) * (isGhost(n) && !isActive ? 0.55 : 1);
     ctx.lineWidth = 3.5 / k;
     ctx.strokeStyle = "rgba(30,30,30,0.9)";
     ctx.strokeText(text, n.x, y);
@@ -523,9 +862,10 @@ function resize() {
 }
 
 function fitView() {
-  if (!nodes.length) { view = { x: cssW / 2, y: cssH / 2, k: 1 }; return; }
+  const visibleNodes = nodes.filter((n) => currentView.visible.has(n.id));
+  if (!visibleNodes.length) { view = { x: cssW / 2, y: cssH / 2, k: 1 }; return; }
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (const n of nodes) {
+  for (const n of visibleNodes) {
     minX = Math.min(minX, n.x - n.r); maxX = Math.max(maxX, n.x + n.r);
     minY = Math.min(minY, n.y - n.r); maxY = Math.max(maxY, n.y + n.r);
   }
@@ -540,7 +880,8 @@ function fitView() {
 function pick(wx, wy) {
   let best = null, bestD = Infinity;
   for (const n of nodes) {
-    const d = Math.hypot(n.x - wx, n.y - wy) * view.k; // screen px
+    if (!currentView.visible.has(n.id)) continue;
+    const d = Math.hypot(n.x - wx, n.y - wy) * view.k;
     if (d <= Math.max(n.r * view.k, 11) && d < bestD) { best = n; bestD = d; }
   }
   return best;
@@ -551,7 +892,22 @@ function pointerPos(e) {
   return { x: e.clientX - rect.left, y: e.clientY - rect.top };
 }
 
-let downInfo = null; // {node, pan, sx, sy, moved, grabDX, grabDY}
+function focusNode(node) {
+  view.x = cssW / 2 - node.x * view.k;
+  view.y = cssH / 2 - node.y * view.k;
+  alpha = Math.max(alpha, 0.5);
+}
+
+// Jump to a memory wherever it lives: switch to its model's tab if needed,
+// then select it and centre it in the graph.
+function gotoNode(node) {
+  const tab = namespaceOfNode(node);
+  if (tab && tab !== activeTab) setActiveTab(tab);
+  select(node);
+  focusNode(node);
+}
+
+let downInfo = null;
 
 canvas.addEventListener("pointerdown", (e) => {
   userMoved = true;
@@ -591,7 +947,7 @@ canvas.addEventListener("pointermove", (e) => {
   canvas.classList.toggle("over-node", !!hovered);
 });
 
-function endPointer(e) {
+function endPointer() {
   if (downInfo && !downInfo.moved) {
     if (downInfo.node) select(downInfo.node);
     else select(null);
@@ -618,35 +974,124 @@ canvas.addEventListener("wheel", (e) => {
 
 canvas.addEventListener("dblclick", () => { fitView(); alpha = Math.max(alpha, 0.5); });
 
-searchEl.addEventListener("input", () => { /* draw loop picks it up */ });
-searchEl.addEventListener("keydown", (e) => {
+window.addEventListener("resize", resize);
+
+// ------------------------------------------------------------------ search
+
+// Global search (top bar): matches keys, labels and entry text previews
+// across every model, with a dropdown of results.
+let searchResults = [];
+let searchIndex = -1;
+
+function snippetFor(node, q) {
+  const preview = node.preview || "";
+  if (!preview) return "";
+  const idx = preview.toLowerCase().indexOf(q);
+  if (idx < 0) return truncate(preview, 110);
+  const start = Math.max(0, idx - 35);
+  const end = Math.min(preview.length, idx + 75);
+  return (start > 0 ? "…" : "") + preview.slice(start, end) + (end < preview.length ? "…" : "");
+}
+
+function renderResults() {
+  if (resultsEl.hidden) return;
+  if (!searchResults.length) {
+    resultsEl.innerHTML = '<div class="no-results">No memories match.</div>';
+    return;
+  }
+  resultsEl.innerHTML = searchResults.map((n, i) =>
+    '<button type="button" class="result-row' + (i === searchIndex ? " highlight" : "") +
+    '" data-id="' + esc(n.id) + '">' +
+    '<span class="r-top"><span class="r-label">' + esc(n.label) + "</span>" +
+    '<span class="r-ns">' + esc(tabLabel(namespaceOfNode(n) || UNGROUPED_TAB)) + "</span></span>" +
+    '<span class="r-key mono">' + esc(n.id) + "</span>" +
+    (n.preview ? '<span class="r-snippet">' + esc(snippetFor(n, globalSearchEl.value.trim().toLowerCase())) + "</span>" : "") +
+    "</button>"
+  ).join("");
+  resultsEl.querySelectorAll("[data-id]").forEach((row) => {
+    row.addEventListener("click", () => {
+      const node = nodeById.get(row.getAttribute("data-id"));
+      if (node) chooseSearchResult(node);
+    });
+    row.addEventListener("mouseenter", () => {
+      searchIndex = searchResults.findIndex((n) => n.id === row.getAttribute("data-id"));
+      resultsEl.querySelectorAll(".result-row").forEach((r, i) => r.classList.toggle("highlight", i === searchIndex));
+    });
+  });
+}
+
+function runGlobalSearch() {
+  const q = globalSearchEl.value.trim().toLowerCase();
+  searchIndex = -1;
+  if (!q) { resultsEl.hidden = true; searchResults = []; return; }
+  const scored = [];
+  for (const n of nodes) {
+    if (n.type !== "memory") continue;
+    const idL = n.id.toLowerCase();
+    const labL = n.label.toLowerCase();
+    const prevL = (n.preview || "").toLowerCase();
+    let score = Infinity;
+    if (idL.startsWith(q) || labL.startsWith(q)) score = 0;
+    else if (idL.includes(q) || labL.includes(q)) score = 1;
+    else if (prevL.includes(q)) score = 2;
+    if (score !== Infinity) scored.push({ n, score });
+  }
+  scored.sort((a, b) => a.score - b.score || a.n.id.localeCompare(b.n.id));
+  searchResults = scored.slice(0, 8).map((s) => s.n);
+  resultsEl.hidden = false;
+  renderResults();
+}
+
+function chooseSearchResult(node) {
+  resultsEl.hidden = true;
+  globalSearchEl.value = "";
+  searchResults = [];
+  gotoNode(node);
+}
+
+globalSearchEl.addEventListener("input", runGlobalSearch);
+globalSearchEl.addEventListener("focus", () => { if (globalSearchEl.value.trim()) runGlobalSearch(); });
+globalSearchEl.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!searchResults.length) return;
+    const dir = e.key === "ArrowDown" ? 1 : -1;
+    searchIndex = Math.max(0, Math.min(searchResults.length - 1, (searchIndex < 0 ? 0 : searchIndex) + dir));
+    resultsEl.hidden = false;
+    renderResults();
+  } else if (e.key === "Enter") {
+    const node = searchResults[searchIndex >= 0 ? searchIndex : 0];
+    if (node) chooseSearchResult(node);
+  } else if (e.key === "Escape") {
+    resultsEl.hidden = true;
+    globalSearchEl.blur();
+  }
+});
+
+document.addEventListener("pointerdown", (e) => {
+  if (!document.getElementById("global-search-wrap").contains(e.target)) resultsEl.hidden = true;
+});
+
+// Per-tab search (tab toolbar): filters/highlights only this tab's graph.
+tabSearchEl.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
+    const q = tabSearchEl.value.trim().toLowerCase();
+    if (!q) return;
     const first = nodes.find((n) =>
-      n.id.toLowerCase().includes(searchEl.value.trim().toLowerCase()));
+      currentView.own.has(n.id) && n.type === "memory" && nodeMatches(n, q));
     if (first) { select(first); focusNode(first); }
   }
-  if (e.key === "Escape") { searchEl.value = ""; searchEl.blur(); }
+  if (e.key === "Escape") { tabSearchEl.value = ""; tabSearchEl.blur(); }
 });
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") select(null);
-  if (e.key === "/" && document.activeElement !== searchEl) {
+  const typing = document.activeElement === globalSearchEl || document.activeElement === tabSearchEl;
+  if (e.key === "/" && !typing) {
     e.preventDefault();
-    searchEl.focus();
+    globalSearchEl.focus();
   }
 });
-
-window.addEventListener("resize", resize);
-
-document.getElementById("refresh").addEventListener("click", loadGraph);
-document.getElementById("reset-view").addEventListener("click", () => { fitView(); alpha = Math.max(alpha, 0.5); });
-document.getElementById("panel-close").addEventListener("click", () => select(null));
-
-function focusNode(node) {
-  view.x = cssW / 2 - node.x * view.k;
-  view.y = cssH / 2 - node.y * view.k;
-  alpha = Math.max(alpha, 0.5);
-}
 
 // ------------------------------------------------------------------ panel
 
@@ -660,6 +1105,7 @@ function select(node) {
 function closePanel() {
   panel.hidden = true;
   panelBody.innerHTML = "";
+  panelRenderedFor = "";
 }
 
 function linkListHTML(node) {
@@ -667,7 +1113,6 @@ function linkListHTML(node) {
   if (!entries.length) return '<p style="color:var(--muted);margin:0">No links yet.</p>';
   const viaText = (e) => {
     if (e.kind === "mention") return e.via || "mentions";
-    // namespace edges: phrase them from this node's point of view
     if (e.node.type === "group" && node.type === "memory") return "in";
     if (e.node.type === "memory" && node.type === "group") return "contains";
     return e.node.parent === node.id ? "contains" : "in";
@@ -683,12 +1128,13 @@ function bindPanelLinks() {
   panelBody.querySelectorAll("[data-focus]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = nodeById.get(btn.getAttribute("data-focus"));
-      if (target) { select(target); focusNode(target); }
+      if (target) gotoNode(target);
     });
   });
 }
 
 function renderPanel(node) {
+  panelRenderedFor = panelSignature(node);
   const isGroup = node.type === "group";
   const breadcrumb = isGroup
     ? node.id.slice("group:".length).split("/").join(" / ")
@@ -717,7 +1163,7 @@ function renderPanel(node) {
   fetch("/memory/" + encodeKey(node.id), { cache: "no-store" })
     .then((res) => { if (!res.ok) throw new Error("could not load entry (" + res.status + ")"); return res.json(); })
     .then((value) => {
-      if (selected !== node) return; // user moved on while loading
+      if (selected !== node) return;
       const content = document.getElementById("panel-content");
       if (!content) return;
       let html = "";
@@ -773,6 +1219,10 @@ function renderPanel(node) {
 
 // ------------------------------------------------------------------ main loop
 
+document.getElementById("refresh").addEventListener("click", loadGraph);
+document.getElementById("reset-view").addEventListener("click", () => { fitView(); alpha = Math.max(alpha, 0.5); });
+document.getElementById("panel-close").addEventListener("click", () => select(null));
+
 function frame() {
   tick();
   draw();
@@ -782,6 +1232,9 @@ function frame() {
 resize();
 loadGraph();
 requestAnimationFrame(frame);
+// Poll so memories saved elsewhere (extension, agents, curl) appear —
+// including brand-new model tabs — without a manual refresh.
+setInterval(() => { if (!document.hidden) loadGraph(); }, 10000);
 </script>
 </body>
 </html>

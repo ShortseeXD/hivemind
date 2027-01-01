@@ -11,6 +11,7 @@ Storage is intentionally simple: an in-memory ``dict`` mapping a key
 import json
 import os
 import re
+from collections import Counter
 
 from flask import Flask, Response, jsonify, render_template, request
 
@@ -48,6 +49,16 @@ def _iter_strings(value):
             yield from _iter_strings(item)
 
 
+def _preview(value, limit=280) -> str:
+    """One-line text preview of an entry, for graph search snippets."""
+    if isinstance(value, dict) and isinstance(value.get("text"), str):
+        text = value["text"]
+    else:
+        strings = list(_iter_strings(value))
+        text = strings[0] if strings else json.dumps(value)
+    return " ".join(text.split())[:limit]
+
+
 def build_graph() -> dict:
     """Derive a link graph from the stored memories for the web GUI.
 
@@ -63,10 +74,16 @@ def build_graph() -> dict:
     edges: dict[tuple[str, str], dict] = {}
 
     def add_node(node_id, node_type, label, parent=""):
+        # The model/agent a node belongs to: first key segment. Top-level
+        # keys (no slash) belong to the "" (ungrouped) namespace.
+        stripped = node_id[len("group:"):] if node_id.startswith("group:") else node_id
+        parts = stripped.split("/")
+        namespace = "" if (node_type == "memory" and len(parts) == 1) else parts[0]
         return nodes.setdefault(
             node_id,
             {"id": node_id, "type": node_type, "label": label,
-             "parent": parent, "degree": 0},
+             "parent": parent, "degree": 0, "namespace": namespace,
+             "preview": ""},
         )
 
     def add_edge(a, b, kind, frm=None):
@@ -97,7 +114,8 @@ def build_graph() -> dict:
         parent_id = ""
         if "/" in key:
             parent_id = ensure_group(key.rsplit("/", 1)[0])
-        add_node(key, "memory", label, parent=parent_id)
+        node = add_node(key, "memory", label, parent=parent_id)
+        node["preview"] = _preview(memory[key])
         if parent_id:
             add_edge(key, parent_id, "namespace")
 
@@ -123,6 +141,16 @@ def build_graph() -> dict:
         nodes[edge["source"]]["degree"] += 1
         nodes[edge["target"]]["degree"] += 1
 
+    # Per-model counts drive the GUI's vertical tabs: one tab per
+    # namespace present in memory ("" = ungrouped top-level keys). A new
+    # model appears here automatically as soon as its first key is saved.
+    namespaces = [
+        {"name": name, "memories": count}
+        for name, count in Counter(
+            key.split("/", 1)[0] if "/" in key else "" for key in memory
+        ).items()
+    ]
+
     return {
         "nodes": list(nodes.values()),
         "edges": list(edges.values()),
@@ -130,6 +158,7 @@ def build_graph() -> dict:
             "memories": len(memory),
             "groups": sum(1 for n in nodes.values() if n["type"] == "group"),
             "links": len(edges),
+            "namespaces": namespaces,
         },
     }
 
