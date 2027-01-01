@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 14px;
+        width: 300px;
+        color: #111827;
+      }
+      h1 { font-size: 15px; margin: 0 0 4px; }
+      p { font-size: 12px; color: #4b5563; margin: 0 0 10px; }
+      label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+      input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 7px 8px;
+        margin-bottom: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      button {
+        width: 100%;
+        padding: 8px;
+        border: 0;
+        border-radius: 6px;
+        background: #4f46e5;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { background: #4338ca; }
+      button:disabled { background: #a5b4fc; cursor: default; }
+      #status { font-size: 12px; margin: 10px 0 0; min-height: 16px; }
+      #status.ok { color: #047857; }
+      #status.error { color: #b91c1c; }
+      code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>Memory Recorder</h1>
+    <p>Save the text of the current page (e.g. a chat with a cloud model)
+       to your local memory server at <code>127.0.0.1:5000</code>.</p>
+
+    <label for="key">Memory key</label>
+    <input id="key" type="text" placeholder="e.g. chatgpt/session-1 (blank = auto)" />
+
+    <button id="save" type="button">Save page to memory</button>
+    <p id="status" role="status"></p>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
