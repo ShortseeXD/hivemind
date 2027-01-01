@@ -1,5 +1,5 @@
 services:
-  memory-storage:
+  engram:
     build: .
     ports:
       - "5000:5000"

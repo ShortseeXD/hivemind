@@ -1,14 +1,14 @@
-// Memory Recorder — background service worker (Manifest V3).
+// Engram — background service worker (Manifest V3).
 //
 // The popup extracts the page text and hands it to this worker, which
-// POSTs it to the local Memory Storage App API. Doing the fetch here
+// POSTs it to the local Engram API. Doing the fetch here
 // (instead of in the popup) means the request still completes if the
 // popup closes while it is in flight.
 
 const MEMORY_API_BASE = "http://127.0.0.1:5000";
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log("[Memory Recorder] installed");
+  console.log("[Engram] installed");
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {

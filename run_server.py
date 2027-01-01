@@ -1,4 +1,4 @@
-"""Memory Storage App API.
+"""Engram API.
 
 A tiny key/value memory service that LLMs, agents, and the companion
 browser extension can read from and write to over HTTP.
@@ -142,7 +142,7 @@ def index():
 @app.route("/api", methods=["GET"])
 def api_info():
     return jsonify(
-        service="memory-storage-app",
+        service="engram",
         status="ok",
         endpoints={
             "graph_gui": "GET /",

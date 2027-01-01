@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Memory Storage — Graph</title>
+<title>Engram — Graph</title>
 <style>
   :root {
     --bg: #1e1e1e;
@@ -14,7 +14,6 @@
     --text: #d9d9d9;
     --muted: #8f8f8f;
     --faint: #666;
-    --accent: #a882ff;
     --link: #b7a6e8;
     --danger: #cc7a7a;
   }
@@ -46,7 +45,7 @@
     z-index: 3;
   }
   .brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-  .brand .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); align-self: center; }
+  .brand svg { width: 19px; height: 19px; align-self: center; flex: 0 0 auto; }
   .brand strong { font-size: 13px; font-weight: 600; letter-spacing: .01em; }
   .brand span { color: var(--faint); font-size: 12px; }
   .tools { display: flex; align-items: center; gap: 8px; }
@@ -214,7 +213,7 @@
 <body>
 
 <header>
-  <div class="brand"><span class="dot"></span><strong>Memory Storage</strong><span>graph</span></div>
+  <div class="brand"><svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="5" stroke-linecap="round" opacity="0.55"><line x1="63" y1="62" x2="34" y2="34"/><line x1="63" y1="62" x2="92" y2="26"/><line x1="63" y1="62" x2="102" y2="74"/><line x1="63" y1="62" x2="78" y2="100"/><line x1="63" y1="62" x2="36" y2="94"/><line x1="63" y1="62" x2="18" y2="62"/></g><circle cx="63" cy="62" r="19" fill="none" stroke="#a882ff" stroke-width="3" opacity="0.35"/><circle cx="34" cy="34" r="8" fill="#c9c9c9"/><circle cx="92" cy="26" r="6" fill="#8f9bb3"/><circle cx="102" cy="74" r="9" fill="#c9c9c9"/><circle cx="78" cy="100" r="7" fill="#8f9bb3"/><circle cx="36" cy="94" r="6" fill="#c9c9c9"/><circle cx="18" cy="62" r="5" fill="#8f9bb3"/><circle cx="63" cy="62" r="12" fill="#a882ff"/></svg><strong>Engram</strong><span>graph</span></div>
   <div class="tools">
     <input id="search" type="search" placeholder="Search memories…" autocomplete="off" spellcheck="false" />
     <span class="stats" id="stats"></span>

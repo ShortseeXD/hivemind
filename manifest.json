@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Memory Recorder",
-  "version": "1.0.0",
-  "description": "Records interactions with cloud models and saves them to your local Memory Storage App.",
+  "name": "Engram",
+  "version": "1.1.0",
+  "description": "Records interactions with cloud models and saves them to your local Engram memory server.",
   "permissions": ["activeTab", "scripting", "tabs"],
   "host_permissions": ["http://127.0.0.1:5000/*", "http://localhost:5000/*"],
   "background": {
@@ -13,7 +13,7 @@
     "48": "icon48.png"
   },
   "action": {
-    "default_title": "Memory Recorder",
+    "default_title": "Engram",
     "default_popup": "popup.html",
     "default_icon": "icon16.png"
   }

@@ -1,4 +1,12 @@
-# Memory Storage App
+<p align="center">
+  <img src="docs/logo.svg" width="128" alt="Engram logo" />
+</p>
+
+<h1 align="center">Engram</h1>
+
+<p align="center">
+  <em>Named after the neuroscience term for a physical memory trace.</em>
+</p>
 
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![Flask](https://img.shields.io/badge/Flask-3.1.3-black)
@@ -21,7 +29,7 @@
 ## What it is
 
 Cloud LLMs are stateless across chats: close the tab and the conversation is
-gone from the model's point of view. Memory Storage App gives them somewhere
+gone from the model's point of view. Engram gives them somewhere
 to put things — and, just as importantly, gives *you* one shared place where
 several models/agents can read and write the same memory.
 
@@ -31,7 +39,7 @@ It has three parts:
 | --- | --- | --- |
 | **API server** | `run_server.py` | Flask HTTP API that stores JSON values under keys |
 | **Web GUI** | `templates/index.html` | Obsidian-style graph of all memories and their links, served at `/` |
-| **Browser extension** | `manifest.json`, `popup.html`, `popup.js`, `background.js` | "Memory Recorder" — saves the readable text of the current tab (e.g. a chat with a cloud model) to the API |
+| **Browser extension** | `manifest.json`, `popup.html`, `popup.js`, `background.js` | "Engram" — saves the readable text of the current tab (e.g. a chat with a cloud model) to the API |
 
 Anything that can speak HTTP — a local LLM, a cloud agent, a script, the
 extension — can use the same API, so multiple models/agents can share one
@@ -44,13 +52,13 @@ memory by using different key prefixes (for example `agent-a/...`,
 flowchart LR
     subgraph Browser
         U["You, chatting with a<br/>cloud model in a tab"]
-        P["Memory Recorder popup<br/>(popup.js)"]
+        P["Engram popup<br/>(popup.js)"]
         B["Background worker<br/>(background.js)"]
         U -->|"click extension,<br/>hit Save"| P
         P -->|"readable page text<br/>(document.body.innerText)"| B
     end
 
-    subgraph Server["Memory Storage App (Flask, port 5000)"]
+    subgraph Server["Engram server (Flask, port 5000)"]
         A["POST /memory/&lt;key&gt;"]
         S[("In-memory store<br/>key → JSON value")]
         A --> S
@@ -64,7 +72,7 @@ flowchart LR
 
 ### 1. Recording a cloud chat (extension → server)
 
-1. You open a chat with a cloud model and click the **Memory Recorder**
+1. You open a chat with a cloud model and click the **Engram**
    toolbar button.
 2. The popup (`popup.js`) asks the active tab for its readable text with
    `chrome.scripting.executeScript` (`document.body.innerText`).
@@ -85,7 +93,7 @@ What a recorded entry looks like:
   "url": "https://chat.example.com/c/abc123",
   "title": "Chat title",
   "recordedAt": "2027-01-01T12:00:00.000Z",
-  "source": "memory-recorder-extension"
+  "source": "engram-extension"
 }
 ```
 
@@ -192,7 +200,7 @@ running on port 5000.
 2. Open `chrome://extensions` (or `edge://extensions`).
 3. Turn on **Developer mode**.
 4. Choose **Load unpacked** and select this project folder.
-5. Pin **Memory Recorder** to the toolbar.
+5. Pin **Engram** to the toolbar.
 6. Open any page — for example a chat with a cloud model — click the
    extension button, optionally name the memory key, and click
    **Save page to memory**. The popup confirms with
@@ -287,7 +295,7 @@ print(recall("agent-a/goal"))
 ## Project structure
 
 ```
-memory-storage-app/
+engram/
 ├── run_server.py        # Flask API (key/value memory store)
 ├── requirements.txt     # Python dependencies (Flask)
 ├── Dockerfile           # Container image for the API
@@ -301,6 +309,8 @@ memory-storage-app/
 ├── templates/
 │   └── index.html       # Web GUI: Obsidian-style memory graph (canvas physics)
 ├── docs/
+│   ├── logo.svg         # Logo (mark used in this README and the GUI header)
+│   ├── logo.png         # Logo, 512px PNG render
 │   └── graph.png        # Screenshot used in this README
 └── LICENSE              # MIT
 ```

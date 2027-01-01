@@ -1,4 +1,4 @@
-// Memory Recorder popup: grab the active tab's readable text and ask the
+// Engram popup: grab the active tab's readable text and ask the
 // background service worker to POST it to the memory server.
 
 const statusEl = document.getElementById("status");
@@ -40,7 +40,7 @@ saveButton.addEventListener("click", async () => {
       url: tab.url || "",
       title: tab.title || "",
       recordedAt: new Date().toISOString(),
-      source: "memory-recorder-extension",
+      source: "engram-extension",
     };
 
     chrome.runtime.sendMessage({ type: "SAVE_MEMORY", key, value }, (response) => {
@@ -52,7 +52,7 @@ saveButton.addEventListener("click", async () => {
       } else {
         setStatus(
           (response && response.error) ||
-            "Could not reach the memory server. Is it running on 127.0.0.1:5000?",
+            "Could not reach Engram. Is it running on 127.0.0.1:5000?",
           "error"
         );
       }
