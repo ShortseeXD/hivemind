@@ -10,8 +10,9 @@ Storage is intentionally simple: an in-memory ``dict`` mapping a key
 
 import json
 import os
+import re
 
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, jsonify, render_template, request
 
 app = Flask(__name__)
 
@@ -35,12 +36,117 @@ def json_response(value) -> Response:
     return Response(json.dumps(value), mimetype="application/json")
 
 
+def _iter_strings(value):
+    """Yield every string contained in a stored JSON value."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _iter_strings(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _iter_strings(item)
+
+
+def build_graph() -> dict:
+    """Derive a link graph from the stored memories for the web GUI.
+
+    Nodes are the memory keys themselves, plus one node per namespace
+    prefix (``group:chatgpt`` for keys under ``chatgpt/``) so related
+    keys cluster around their folder. Edges come from:
+
+    - ``namespace``: a key and its parent namespace, or nested namespaces
+    - ``mention``:   one entry's text mentions another key (or its leaf
+      name) outright
+    """
+    nodes: dict[str, dict] = {}
+    edges: dict[tuple[str, str], dict] = {}
+
+    def add_node(node_id, node_type, label, parent=""):
+        return nodes.setdefault(
+            node_id,
+            {"id": node_id, "type": node_type, "label": label,
+             "parent": parent, "degree": 0},
+        )
+
+    def add_edge(a, b, kind, frm=None):
+        if a == b:
+            return
+        pair = tuple(sorted((a, b)))
+        if pair not in edges:  # first (strongest) kind wins
+            edge = {"source": pair[0], "target": pair[1], "kind": kind}
+            if frm:  # for mentions: which entry does the mentioning
+                edge["from"] = frm
+            edges[pair] = edge
+
+    def ensure_group(prefix):
+        """Create group nodes for every segment of ``a/b/c``; return the last."""
+        parts = prefix.split("/")
+        parent_id = ""
+        group_id = ""
+        for i, part in enumerate(parts):
+            group_id = "group:" + "/".join(parts[: i + 1])
+            add_node(group_id, "group", part, parent=parent_id)
+            if parent_id:
+                add_edge(parent_id, group_id, "namespace")
+            parent_id = group_id
+        return group_id
+
+    for key in sorted(memory):
+        label = key.rsplit("/", 1)[-1]
+        parent_id = ""
+        if "/" in key:
+            parent_id = ensure_group(key.rsplit("/", 1)[0])
+        add_node(key, "memory", label, parent=parent_id)
+        if parent_id:
+            add_edge(key, parent_id, "namespace")
+
+    keys = sorted(memory)
+    for key in keys:
+        blob = "\n".join(_iter_strings(memory[key]))
+        if not blob:
+            continue
+        lowered = blob.lower()
+        for other in keys:
+            if other == key:
+                continue
+            if other.lower() in lowered:
+                add_edge(key, other, "mention", frm=key)
+                continue
+            leaf = other.rsplit("/", 1)[-1]
+            # Leaf-name mentions are fuzzier, so require a whole word of
+            # reasonable length to avoid linking on words like "todo".
+            if len(leaf) >= 5 and re.search(r"\b" + re.escape(leaf) + r"\b", blob, re.I):
+                add_edge(key, other, "mention", frm=key)
+
+    for edge in edges.values():
+        nodes[edge["source"]]["degree"] += 1
+        nodes[edge["target"]]["degree"] += 1
+
+    return {
+        "nodes": list(nodes.values()),
+        "edges": list(edges.values()),
+        "counts": {
+            "memories": len(memory),
+            "groups": sum(1 for n in nodes.values() if n["type"] == "group"),
+            "links": len(edges),
+        },
+    }
+
+
 @app.route("/", methods=["GET"])
 def index():
+    return render_template("index.html")
+
+
+@app.route("/api", methods=["GET"])
+def api_info():
     return jsonify(
         service="memory-storage-app",
         status="ok",
         endpoints={
+            "graph_gui": "GET /",
+            "graph_data": "GET /graph",
             "health": "GET /health",
             "list_keys": "GET /memory",
             "get_memory": "GET /memory/<key>",
@@ -48,6 +154,11 @@ def index():
             "delete_memory": "DELETE /memory/<key>",
         },
     )
+
+
+@app.route("/graph", methods=["GET"])
+def graph():
+    return jsonify(build_graph())
 
 
 @app.route("/health", methods=["GET"])

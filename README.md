@@ -25,11 +25,12 @@ gone from the model's point of view. Memory Storage App gives them somewhere
 to put things — and, just as importantly, gives *you* one shared place where
 several models/agents can read and write the same memory.
 
-It has two parts:
+It has three parts:
 
 | Part | File(s) | Role |
 | --- | --- | --- |
 | **API server** | `run_server.py` | Flask HTTP API that stores JSON values under keys |
+| **Web GUI** | `templates/index.html` | Obsidian-style graph of all memories and their links, served at `/` |
 | **Browser extension** | `manifest.json`, `popup.html`, `popup.js`, `background.js` | "Memory Recorder" — saves the readable text of the current tab (e.g. a chat with a cloud model) to the API |
 
 Anything that can speak HTTP — a local LLM, a cloud agent, a script, the
@@ -114,6 +115,37 @@ which also means **data is lost when the server restarts** (see
 [Limitations](#security--limitations)). The roadmap section lists persistence
 as the first planned upgrade.
 
+## Web GUI — memory graph
+
+<http://localhost:5000> serves a graph view of everything in memory,
+modelled on Obsidian's graph panel: each memory is a dot, and dots that are
+related are joined by lines. The layout is a small physics simulation
+running in the page (nodes repel each other, links act as springs, with a
+weak pull toward the centre), so the graph settles on its own and can be
+rearranged by hand.
+
+![Memory graph GUI](docs/graph.png)
+
+- **Nodes** are memory keys (light dots) and namespace folders (slate dots,
+  e.g. `chatgpt` for everything under `chatgpt/`). Bigger dots have more links.
+- **Links** come from shared namespaces (`chatgpt/session-1` →
+  `chatgpt`) and from mentions: if an entry's text mentions another key —
+  in full (`chatgpt/session-1`) or by its leaf name as a whole word
+  (`session-2`) — the two are joined. This is the same data returned by
+  `GET /graph`.
+- **Drag** a node to rearrange it (its neighbours spring along), drag the
+  background to pan, scroll to zoom, double-click (or **Reset view**) to
+  fit the whole graph again.
+- **Hover** a node to light up it and everything it links to. **Click** it
+  to open a side panel with the entry's text/metadata, its links
+  (clickable — they jump to that node), and a delete button for memories.
+- The search box dims everything that doesn't match as you type; **Refresh**
+  re-reads `/graph` while keeping node positions where they are.
+
+The GUI is a single self-contained page (`templates/index.html`, vanilla
+JS/canvas, no CDN or build step), so it works offline inside the Docker
+image exactly as it does locally.
+
 ## Quick start
 
 ### Option A — Docker (recommended)
@@ -129,7 +161,8 @@ curl http://localhost:5000/health
 # {"status":"ok"}
 ```
 
-Stop it with `Ctrl+C`, or `docker compose down`.
+Stop it with `Ctrl+C`, or `docker compose down`. Then open
+<http://localhost:5000> in a browser for the memory graph.
 
 ### Option B — plain Python
 
@@ -176,7 +209,9 @@ Base URL: `http://127.0.0.1:5000`
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/` | Service info and endpoint list |
+| `GET` | `/` | Web GUI — the memory graph (see [Web GUI](#web-gui--memory-graph)) |
+| `GET` | `/api` | Service info and endpoint list (JSON) |
+| `GET` | `/graph` | Graph data for the GUI: nodes, links, counts (JSON) |
 | `GET` | `/health` | `{"status": "ok"}` |
 | `GET` | `/memory` | List all keys: `{"keys": [...], "count": n}` |
 | `GET` | `/memory/<key>` | Return the stored JSON value |
@@ -263,6 +298,10 @@ memory-storage-app/
 ├── popup.js             # Popup logic: extracts page text, triggers save
 ├── icon16.png           # Extension icons
 ├── icon48.png
+├── templates/
+│   └── index.html       # Web GUI: Obsidian-style memory graph (canvas physics)
+├── docs/
+│   └── graph.png        # Screenshot used in this README
 └── LICENSE              # MIT
 ```
 
@@ -296,11 +335,13 @@ these limits before relying on it:
 | Popup: *"No readable text found on this page"* | The page has no `document.body` text (e.g. a PDF viewer or browser-internal page). Try a normal web page. |
 | Extension won't load | Make sure Developer mode is on and you selected the project **folder** (the one containing `manifest.json`). Chromium-based browsers only. |
 | Saved key returns 404 later | The server was restarted (storage is in-memory) or the key was deleted. See [Limitations](#security--limitations). |
+| Graph page shows "0 memories" | Nothing stored yet (in-memory storage starts empty), or you're looking at a freshly restarted container. Save something via the API/extension, then hit **Refresh**. |
 
 ## Roadmap
 
 Ideas, in rough priority order:
 
+- [x] Web GUI — Obsidian-style memory graph at `/`
 - [ ] Persistence (SQLite or a JSON file) so memory survives restarts
 - [ ] Optional token authentication for the API
 - [ ] Append/log mode per key instead of overwrite-only snapshots

@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Memory Storage — Graph</title>
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --panel: #232323;
+    --inset: #161616;
+    --border: #2e2e2e;
+    --border-strong: #383838;
+    --text: #d9d9d9;
+    --muted: #8f8f8f;
+    --faint: #666;
+    --accent: #a882ff;
+    --link: #b7a6e8;
+    --danger: #cc7a7a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font: 13px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Consolas, monospace; }
+
+  header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    z-index: 3;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .brand .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); align-self: center; }
+  .brand strong { font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+  .brand span { color: var(--faint); font-size: 12px; }
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .stats { color: var(--faint); font-size: 12px; white-space: nowrap; }
+
+  button {
+    font: inherit;
+    font-size: 12px;
+    color: #bdbdbd;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { background: #2b2b2b; color: #eee; }
+  button:active { background: #333; }
+
+  #search {
+    font: inherit;
+    font-size: 12px;
+    width: 190px;
+    max-width: 38vw;
+    padding: 4px 9px;
+    color: var(--text);
+    background: var(--inset);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    outline: none;
+  }
+  #search::placeholder { color: #6f6f6f; }
+  #search:focus { border-color: #5b4d8a; }
+
+  main { position: relative; flex: 1 1 auto; min-height: 0; }
+  #graph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #graph.grabbing { cursor: grabbing; }
+  #graph.over-node { cursor: pointer; }
+
+  #hint {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    color: #5c5c5c;
+    font-size: 11px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  #empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    pointer-events: none;
+  }
+  #empty h2 { font-size: 15px; font-weight: 600; color: #c4c4c4; margin: 0 0 6px; }
+  #empty p { color: var(--muted); margin: 0 0 16px; max-width: 440px; }
+  #empty pre {
+    pointer-events: auto;
+    text-align: left;
+    margin: 0;
+    max-width: 94vw;
+    overflow-x: auto;
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #a8a8a8;
+  }
+
+  #panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 330px;
+    max-width: 92vw;
+    height: 100%;
+    overflow-y: auto;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    box-shadow: -14px 0 34px rgba(0, 0, 0, .35);
+    padding: 18px 18px 28px;
+    z-index: 2;
+  }
+  #panel::-webkit-scrollbar { width: 10px; }
+  #panel::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 5px; border: 2px solid var(--panel); }
+  #panel-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border: none;
+    padding: 2px 8px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  #panel-close:hover { background: #2e2e2e; color: #eee; }
+  #panel h2 { font-size: 15px; font-weight: 600; margin: 0 28px 2px 0; overflow-wrap: anywhere; }
+  #panel .key { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; margin-bottom: 14px; }
+  #panel .kind-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    color: var(--muted);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 0 5px;
+    margin-bottom: 12px;
+  }
+  #panel h3 {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--faint);
+    margin: 20px 0 7px;
+  }
+  #panel .meta { display: grid; grid-template-columns: 72px 1fr; gap: 3px 10px; font-size: 12px; margin-bottom: 4px; }
+  #panel .meta dt { color: var(--faint); }
+  #panel .meta dd { margin: 0; overflow-wrap: anywhere; }
+  #panel .meta a { color: var(--link); }
+  #panel .entry-text { white-space: pre-wrap; overflow-wrap: anywhere; color: #cfcfcf; }
+  #panel pre.data {
+    margin: 0;
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #b0b0b0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .link-list { display: flex; flex-direction: column; }
+  .link-list button {
+    border: none;
+    text-align: left;
+    padding: 3px 2px;
+    font-size: 13px;
+    color: var(--link);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  .link-list button:hover { background: transparent; text-decoration: underline; color: #cdc0f5; }
+  .link-list .via { color: var(--faint); font-size: 11px; text-decoration: none; margin-left: 6px; }
+  #panel .delete-btn { margin-top: 26px; color: var(--danger); border-color: #453030; }
+  #panel .delete-btn:hover { background: #322222; color: #e0a0a0; }
+  #panel .error { color: var(--danger); font-size: 12px; margin-top: 10px; }
+
+  @media (max-width: 640px) {
+    .stats, #hint { display: none; }
+    #search { width: 130px; }
+    #panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-width: none; height: auto; max-height: 48vh; border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="dot"></span><strong>Memory Storage</strong><span>graph</span></div>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search memories…" autocomplete="off" spellcheck="false" />
+    <span class="stats" id="stats"></span>
+    <button id="reset-view" type="button">Reset view</button>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+</header>
+
+<main>
+  <canvas id="graph"></canvas>
+
+  <div id="empty" hidden>
+    <h2>No memories yet</h2>
+    <p>Save an entry with the API or the browser extension and it will show up here as a node. Entries link to their namespace, and to any other entry they mention by key.</p>
+    <pre>curl -X POST http://127.0.0.1:5000/memory/chatgpt/session-1 \
+  -H 'Content-Type: application/json' \
+  -d '{"text": "First saved chat"}'
+
+curl -X POST http://127.0.0.1:5000/memory/agent-a/todos \
+  -H 'Content-Type: application/json' \
+  -d '{"text": "Follow up on chatgpt/session-1"}'</pre>
+  </div>
+
+  <div id="hint">drag a node to rearrange &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; drag background to pan &nbsp;·&nbsp; double-click to reset view</div>
+
+  <aside id="panel" hidden>
+    <button id="panel-close" type="button" aria-label="Close panel">&times;</button>
+    <div id="panel-body"></div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+
+// ------------------------------------------------------------------ state
+
+const canvas = document.getElementById("graph");
+const ctx = canvas.getContext("2d");
+const panel = document.getElementById("panel");
+const panelBody = document.getElementById("panel-body");
+const statsEl = document.getElementById("stats");
+const emptyEl = document.getElementById("empty");
+const searchEl = document.getElementById("search");
+
+const COLORS = {
+  bg: "#1e1e1e",
+  memory: "#c9c9c9",
+  group: "#7e8798",
+  selected: "#a882ff",
+};
+
+let nodes = [];              // {id,type,label,parent,degree,x,y,vx,vy,r}
+let nodeById = new Map();
+let links = [];              // {a, b, kind} with node refs
+let adjacency = new Map();   // id -> [{node, kind}]
+let view = { x: 0, y: 0, k: 1 };
+let hovered = null;
+let selected = null;
+let dragNode = null;
+let panning = null;
+let fitted = false;
+let userMoved = false;       // true once the user pans/zooms/drags manually
+let alpha = 1;               // simulation "heat": 1 = lively, decays to a floor
+let cssW = 0, cssH = 0;
+
+// Tunable physics constants (per-tick, tuned by feel against the reference
+// graph behaviours: nodes repel, springs settle, weak gravity to centre).
+const REPULSION = 4200;      // Coulomb-ish charge strength
+const SPRING_REST = 118;     // preferred link length, px in world units
+const SPRING_K = 0.012;
+const GRAVITY = 0.0022;
+const DAMPING = 0.88;
+
+// ------------------------------------------------------------------ utils
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function encodeKey(key) {
+  return key.split("/").map(encodeURIComponent).join("/");
+}
+
+function radiusFor(node) {
+  return Math.min(11, 3 + Math.sqrt(node.degree || 0) * 1.8);
+}
+
+function toWorld(sx, sy) {
+  return { x: (sx - view.x) / view.k, y: (sy - view.y) / view.k };
+}
+
+// Deterministic sunflower-spiral spawn position, so first paint doesn't
+// depend on Math.random and new nodes arrive near the middle-ish.
+function spawnPosition(index) {
+  const r = 64 * Math.sqrt(index + 1);
+  const a = index * 2.399963; // golden angle
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+}
+
+// ------------------------------------------------------------------ data
+
+async function loadGraph() {
+  let data;
+  try {
+    const res = await fetch("/graph", { cache: "no-store" });
+    if (!res.ok) throw new Error("graph request failed: " + res.status);
+    data = await res.json();
+  } catch (err) {
+    statsEl.textContent = "server unreachable";
+    return;
+  }
+
+  const previous = new Map(nodes.map((n) => [n.id, n]));
+  nodes = data.nodes.map((raw, i) => {
+    const old = previous.get(raw.id);
+    const pos = old ? { x: old.x, y: old.y } : spawnPosition(i);
+    return {
+      ...raw,
+      x: pos.x, y: pos.y,
+      vx: old ? old.vx : 0, vy: old ? old.vy : 0,
+      r: radiusFor(raw),
+    };
+  });
+  nodeById = new Map(nodes.map((n) => [n.id, n]));
+  links = data.edges
+    .map((e) => ({ a: nodeById.get(e.source), b: nodeById.get(e.target), kind: e.kind, from: e.from || null }))
+    .filter((l) => l.a && l.b);
+
+  adjacency = new Map(nodes.map((n) => [n.id, []]));
+  for (const l of links) {
+    // Direction matters for the panel copy ("mentions" vs "mentioned by").
+    adjacency.get(l.a.id).push({ node: l.b, kind: l.kind, via: l.kind === "mention" ? (l.from === l.a.id ? "mentions" : "mentioned by") : null });
+    adjacency.get(l.b.id).push({ node: l.a, kind: l.kind, via: l.kind === "mention" ? (l.from === l.b.id ? "mentions" : "mentioned by") : null });
+  }
+
+  const { memories, links: linkCount } = data.counts;
+  statsEl.textContent =
+    memories + (memories === 1 ? " memory" : " memories") + " · " +
+    linkCount + (linkCount === 1 ? " link" : " links");
+  emptyEl.hidden = nodes.length > 0;
+  if (hovered) hovered = nodeById.get(hovered.id) || null;
+  if (selected) {
+    selected = nodeById.get(selected.id) || null;
+    if (selected) renderPanel(selected);
+    else closePanel();
+  }
+  if (!fitted && nodes.length) {
+    fitView(); fitted = true;
+    // The layout expands as physics settles; refit once shortly after load
+    // unless the user has already taken control of the view.
+    setTimeout(() => { if (!userMoved) fitView(); }, 1600);
+  }
+  alpha = Math.max(alpha, 0.65); // warm the simulation back up on new data
+}
+
+// ------------------------------------------------------------------ physics
+
+function tick() {
+  if (!nodes.length) return;
+  const cx = (cssW / 2 - view.x) / view.k;
+  const cy = (cssH / 2 - view.y) / view.k;
+
+  // Node-node repulsion (O(n^2) — fine at personal-vault scale).
+  for (let i = 0; i < nodes.length; i++) {
+    const a = nodes[i];
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j];
+      let dx = b.x - a.x;
+      let dy = b.y - a.y;
+      let d2 = dx * dx + dy * dy;
+      if (d2 < 0.01) { dx = 0.1; dy = 0.1; d2 = 0.02; } // coincident: nudge apart
+      const d = Math.sqrt(d2);
+      const f = Math.min(REPULSION / d2, 2.5) * alpha;
+      const ux = dx / d, uy = dy / d;
+      a.vx -= ux * f; a.vy -= uy * f;
+      b.vx += ux * f; b.vy += uy * f;
+    }
+  }
+
+  // Springs along links.
+  for (const l of links) {
+    const dx = l.b.x - l.a.x;
+    const dy = l.b.y - l.a.y;
+    const d = Math.max(Math.sqrt(dx * dx + dy * dy), 0.01);
+    const f = (d - SPRING_REST) * SPRING_K * alpha;
+    const ux = dx / d, uy = dy / d;
+    l.a.vx += ux * f; l.a.vy += uy * f;
+    l.b.vx -= ux * f; l.b.vy -= uy * f;
+  }
+
+  // Weak gravity toward the middle + integrate with damping.
+  for (const n of nodes) {
+    if (n === dragNode) { n.vx = 0; n.vy = 0; continue; }
+    n.vx += (cx - n.x) * GRAVITY * alpha;
+    n.vy += (cy - n.y) * GRAVITY * alpha;
+    n.vx *= DAMPING; n.vy *= DAMPING;
+    const speed = Math.hypot(n.vx, n.vy);
+    if (speed > 14) { n.vx = n.vx / speed * 14; n.vy = n.vy / speed * 14; }
+    n.x += n.vx; n.y += n.vy;
+  }
+
+  alpha *= 0.995;
+  if (alpha < 0.12) alpha = 0.12; // never fully settles: faint drift, like Obsidian
+}
+
+// ------------------------------------------------------------------ drawing
+
+function focusSet() {
+  // Returns null (everything normal) or a Set of ids to keep bright.
+  const q = searchEl.value.trim().toLowerCase();
+  if (q) {
+    const set = new Set();
+    for (const n of nodes) {
+      if (n.id.toLowerCase().includes(q) || n.label.toLowerCase().includes(q)) set.add(n.id);
+    }
+    return set;
+  }
+  const active = hovered || selected;
+  if (!active) return null;
+  const set = new Set([active.id]);
+  for (const e of adjacency.get(active.id) || []) set.add(e.node.id);
+  return set;
+}
+
+function truncate(s, max) {
+  return s.length > max ? s.slice(0, max - 1) + "…" : s;
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = COLORS.bg;
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
+  const active = hovered || selected;
+  const focus = focusSet();
+  const k = view.k;
+
+  // Links first, underneath the nodes.
+  ctx.lineWidth = 1 / k;
+  for (const l of links) {
+    const hot = active && (l.a === active || l.b === active);
+    const dim = focus && !(focus.has(l.a.id) && focus.has(l.b.id));
+    ctx.strokeStyle = hot ? "rgba(255,255,255,0.5)" : dim ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.11)";
+    ctx.beginPath();
+    ctx.moveTo(l.a.x, l.a.y);
+    ctx.lineTo(l.b.x, l.b.y);
+    ctx.stroke();
+  }
+
+  // Nodes.
+  for (const n of nodes) {
+    const dim = focus && !focus.has(n.id);
+    ctx.globalAlpha = dim ? 0.34 : 1;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fillStyle = n === selected ? COLORS.selected
+      : n.type === "group" ? COLORS.group : COLORS.memory;
+    ctx.fill();
+    if (n === selected || n === hovered) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r + 3.5 / k, 0, Math.PI * 2);
+      ctx.strokeStyle = n === selected ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.6)";
+      ctx.lineWidth = 1.2 / k;
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // Labels: always for groups, otherwise only for the active neighbourhood,
+  // search hits, and the most-connected memories — keeps the map readable.
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  for (const n of nodes) {
+    const isActive = n === active;
+    const inFocus = focus && focus.has(n.id);
+    const show = isActive || (searchEl.value.trim() && inFocus) ||
+      (!active && !searchEl.value.trim() && (n.type === "group" || n.degree >= 7)) ||
+      (active && inFocus);
+    if (!show) continue;
+    const dim = focus && !inFocus;
+    const size = (isActive ? 12 : 11) / k;
+    ctx.font = (isActive ? "500 " : "") + size + "px system-ui, sans-serif";
+    const y = n.y - n.r - 6 / k;
+    const text = truncate(n.label, 42);
+    ctx.globalAlpha = dim ? 0.35 : 1;
+    ctx.lineWidth = 3.5 / k;
+    ctx.strokeStyle = "rgba(30,30,30,0.9)";
+    ctx.strokeText(text, n.x, y);
+    ctx.fillStyle = n.type === "group" ? "rgba(190,198,212,0.75)" : "rgba(235,235,235,0.92)";
+    ctx.fillText(text, n.x, y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ view / interaction
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  cssW = rect.width; cssH = rect.height;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+}
+
+function fitView() {
+  if (!nodes.length) { view = { x: cssW / 2, y: cssH / 2, k: 1 }; return; }
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const n of nodes) {
+    minX = Math.min(minX, n.x - n.r); maxX = Math.max(maxX, n.x + n.r);
+    minY = Math.min(minY, n.y - n.r); maxY = Math.max(maxY, n.y + n.r);
+  }
+  const pad = 80;
+  const bw = Math.max(maxX - minX, 10), bh = Math.max(maxY - minY, 10);
+  const k = Math.max(0.15, Math.min(1.4, Math.min(cssW / (bw + pad), cssH / (bh + pad))));
+  view.k = k;
+  view.x = cssW / 2 - ((minX + maxX) / 2) * k;
+  view.y = cssH / 2 - ((minY + maxY) / 2) * k;
+}
+
+function pick(wx, wy) {
+  let best = null, bestD = Infinity;
+  for (const n of nodes) {
+    const d = Math.hypot(n.x - wx, n.y - wy) * view.k; // screen px
+    if (d <= Math.max(n.r * view.k, 11) && d < bestD) { best = n; bestD = d; }
+  }
+  return best;
+}
+
+function pointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+let downInfo = null; // {node, pan, sx, sy, moved, grabDX, grabDY}
+
+canvas.addEventListener("pointerdown", (e) => {
+  userMoved = true;
+  canvas.setPointerCapture(e.pointerId);
+  const p = pointerPos(e);
+  const w = toWorld(p.x, p.y);
+  const hit = pick(w.x, w.y);
+  if (hit) {
+    dragNode = hit;
+    downInfo = { node: hit, sx: p.x, sy: p.y, moved: false, grabDX: hit.x - w.x, grabDY: hit.y - w.y };
+  } else {
+    panning = { sx: p.x, sy: p.y, vx: view.x, vy: view.y };
+    downInfo = { node: null, sx: p.x, sy: p.y, moved: false };
+  }
+  canvas.classList.add("grabbing");
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  const p = pointerPos(e);
+  if (dragNode && downInfo) {
+    if (Math.hypot(p.x - downInfo.sx, p.y - downInfo.sy) > 4) downInfo.moved = true;
+    const w = toWorld(p.x, p.y);
+    dragNode.x = w.x + downInfo.grabDX;
+    dragNode.y = w.y + downInfo.grabDY;
+    dragNode.vx = 0; dragNode.vy = 0;
+    alpha = Math.max(alpha, 0.35);
+    return;
+  }
+  if (panning && downInfo) {
+    if (Math.hypot(p.x - downInfo.sx, p.y - downInfo.sy) > 4) downInfo.moved = true;
+    view.x = panning.vx + (p.x - panning.sx);
+    view.y = panning.vy + (p.y - panning.sy);
+    return;
+  }
+  const w = toWorld(p.x, p.y);
+  hovered = pick(w.x, w.y);
+  canvas.classList.toggle("over-node", !!hovered);
+});
+
+function endPointer(e) {
+  if (downInfo && !downInfo.moved) {
+    if (downInfo.node) select(downInfo.node);
+    else select(null);
+  }
+  dragNode = null;
+  panning = null;
+  downInfo = null;
+  canvas.classList.remove("grabbing");
+}
+
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  userMoved = true;
+  const p = pointerPos(e);
+  const before = toWorld(p.x, p.y);
+  const factor = Math.exp(-e.deltaY * 0.0012);
+  view.k = Math.max(0.12, Math.min(3.5, view.k * factor));
+  view.x = p.x - before.x * view.k;
+  view.y = p.y - before.y * view.k;
+}, { passive: false });
+
+canvas.addEventListener("dblclick", () => { fitView(); alpha = Math.max(alpha, 0.5); });
+
+searchEl.addEventListener("input", () => { /* draw loop picks it up */ });
+searchEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    const first = nodes.find((n) =>
+      n.id.toLowerCase().includes(searchEl.value.trim().toLowerCase()));
+    if (first) { select(first); focusNode(first); }
+  }
+  if (e.key === "Escape") { searchEl.value = ""; searchEl.blur(); }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") select(null);
+  if (e.key === "/" && document.activeElement !== searchEl) {
+    e.preventDefault();
+    searchEl.focus();
+  }
+});
+
+window.addEventListener("resize", resize);
+
+document.getElementById("refresh").addEventListener("click", loadGraph);
+document.getElementById("reset-view").addEventListener("click", () => { fitView(); alpha = Math.max(alpha, 0.5); });
+document.getElementById("panel-close").addEventListener("click", () => select(null));
+
+function focusNode(node) {
+  view.x = cssW / 2 - node.x * view.k;
+  view.y = cssH / 2 - node.y * view.k;
+  alpha = Math.max(alpha, 0.5);
+}
+
+// ------------------------------------------------------------------ panel
+
+function select(node) {
+  selected = node;
+  if (!node) { closePanel(); return; }
+  panel.hidden = false;
+  renderPanel(node);
+}
+
+function closePanel() {
+  panel.hidden = true;
+  panelBody.innerHTML = "";
+}
+
+function linkListHTML(node) {
+  const entries = adjacency.get(node.id) || [];
+  if (!entries.length) return '<p style="color:var(--muted);margin:0">No links yet.</p>';
+  const viaText = (e) => {
+    if (e.kind === "mention") return e.via || "mentions";
+    // namespace edges: phrase them from this node's point of view
+    if (e.node.type === "group" && node.type === "memory") return "in";
+    if (e.node.type === "memory" && node.type === "group") return "contains";
+    return e.node.parent === node.id ? "contains" : "in";
+  };
+  const buttons = entries.map((e) =>
+    '<button type="button" data-focus="' + esc(e.node.id) + '">' +
+    esc(e.node.label) + '<span class="via">' + esc(viaText(e)) + "</span></button>"
+  ).join("");
+  return '<div class="link-list">' + buttons + "</div>";
+}
+
+function bindPanelLinks() {
+  panelBody.querySelectorAll("[data-focus]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = nodeById.get(btn.getAttribute("data-focus"));
+      if (target) { select(target); focusNode(target); }
+    });
+  });
+}
+
+function renderPanel(node) {
+  const isGroup = node.type === "group";
+  const breadcrumb = isGroup
+    ? node.id.slice("group:".length).split("/").join(" / ")
+    : node.id.split("/").join(" / ");
+  panelBody.innerHTML =
+    "<h2>" + esc(node.label) + "</h2>" +
+    '<div class="key mono">' + esc(breadcrumb) + "</div>" +
+    '<span class="kind-tag">' + (isGroup ? "namespace" : "memory") + "</span>" +
+    '<div id="panel-content">…</div>';
+
+  if (isGroup) {
+    const prefix = node.id.slice("group:".length);
+    const members = nodes.filter((n) =>
+      n.type === "memory" && (n.id === prefix || n.id.startsWith(prefix + "/")));
+    const list = members.length
+      ? '<div class="link-list">' + members.map((m) =>
+          '<button type="button" data-focus="' + esc(m.id) + '">' + esc(m.label) + "</button>").join("") + "</div>"
+      : '<p style="color:var(--muted);margin:0">(empty)</p>';
+    document.getElementById("panel-content").innerHTML =
+      "<h3>Memories in this namespace</h3>" + list +
+      "<h3>Links</h3>" + linkListHTML(node);
+    bindPanelLinks();
+    return;
+  }
+
+  fetch("/memory/" + encodeKey(node.id), { cache: "no-store" })
+    .then((res) => { if (!res.ok) throw new Error("could not load entry (" + res.status + ")"); return res.json(); })
+    .then((value) => {
+      if (selected !== node) return; // user moved on while loading
+      const content = document.getElementById("panel-content");
+      if (!content) return;
+      let html = "";
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        const meta = [];
+        if (value.title) meta.push(["Title", esc(value.title)]);
+        if (value.url) {
+          meta.push(["Source", /^https?:\/\//i.test(value.url)
+            ? '<a href="' + esc(value.url) + '" target="_blank" rel="noopener noreferrer">' + esc(value.url) + "</a>"
+            : esc(value.url)]);
+        }
+        if (value.recordedAt) meta.push(["Saved", esc(value.recordedAt)]);
+        if (typeof value.source === "string") meta.push(["Via", esc(value.source)]);
+        if (meta.length) {
+          html += '<dl class="meta">' + meta.map((m) =>
+            "<dt>" + esc(m[0]) + "</dt><dd>" + m[1] + "</dd>").join("") + "</dl>";
+        }
+        if (typeof value.text === "string") {
+          html += '<div class="entry-text">' + esc(value.text) + "</div>";
+          const rest = { ...value };
+          delete rest.text; delete rest.title; delete rest.url; delete rest.recordedAt; delete rest.source;
+          if (Object.keys(rest).length) {
+            html += "<h3>Data</h3><pre class=\"data mono\">" + esc(JSON.stringify(rest, null, 2)) + "</pre>";
+          }
+        } else {
+          html += "<pre class=\"data mono\">" + esc(JSON.stringify(value, null, 2)) + "</pre>";
+        }
+      } else {
+        html += "<pre class=\"data mono\">" + esc(JSON.stringify(value, null, 2)) + "</pre>";
+      }
+      html += "<h3>Links</h3>" + linkListHTML(node);
+      html += '<button type="button" class="delete-btn" id="delete-entry">Delete this memory</button>';
+      content.innerHTML = html;
+      bindPanelLinks();
+      document.getElementById("delete-entry").addEventListener("click", async () => {
+        if (!confirm('Delete memory "' + node.id + '"?')) return;
+        const res = await fetch("/memory/" + encodeKey(node.id), { method: "DELETE" });
+        if (res.ok) { select(null); loadGraph(); }
+        else {
+          const err = document.createElement("p");
+          err.className = "error";
+          err.textContent = "Delete failed (" + res.status + ").";
+          content.appendChild(err);
+        }
+      });
+    })
+    .catch((err) => {
+      if (selected !== node) return;
+      const content = document.getElementById("panel-content");
+      if (content) content.innerHTML = '<p class="error">' + esc(err.message) + "</p>";
+    });
+}
+
+// ------------------------------------------------------------------ main loop
+
+function frame() {
+  tick();
+  draw();
+  requestAnimationFrame(frame);
+}
+
+resize();
+loadGraph();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
