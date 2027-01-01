@@ -184,7 +184,23 @@ The GUI is a single self-contained page (`templates/index.html`, vanilla
 JS/canvas, no CDN or build step), so it works offline inside the Docker
 image exactly as it does locally.
 
-## Quick start
+## Build & run from source
+
+You need **one** of these toolchains (the CLI and browser extension then
+work against either):
+
+| Way | You need |
+| --- | --- |
+| Docker | Docker Engine with Compose v2 (`docker compose`), or Podman + `podman compose` |
+| Plain Python | Python 3.9+ (3.12 recommended). The server's only dependency is Flask (`requirements.txt`); the CLI needs nothing beyond the standard library |
+| Browser extension (optional) | A Chromium-based browser (Chrome, Edge, Brave, …) and a server running on port 5000 |
+
+Clone the repo and build/run it:
+
+```bash
+git clone https://github.com/ShortseeXD/hivemind.git
+cd hivemind
+```
 
 ### Option A — Docker (recommended)
 
@@ -200,7 +216,9 @@ curl http://localhost:5000/health
 ```
 
 Stop it with `Ctrl+C`, or `docker compose down`. Then open
-<http://localhost:5000> in a browser for the memory graph.
+<http://localhost:5000> in a browser for the Chats / Graph / Stats pages.
+(`docker compose logs -f` tails the server; memories are in-memory only,
+so a restart starts empty.)
 
 ### Option B — plain Python
 
@@ -214,8 +232,18 @@ python run_server.py
 ```
 
 The server listens on `http://127.0.0.1:5000` (all interfaces, port 5000).
-Set the `PORT` environment variable to change the port, e.g.
-`PORT=8080 python run_server.py`.
+Stop it with `Ctrl+C`.
+
+### Configuration
+
+| Setting | Where | Default |
+| --- | --- | --- |
+| Server port | `PORT` env var (Python run) / `ports:` in `docker-compose.yml` | `5000` |
+| CLI server URL | `--base-url` flag or `HIVEMIND_URL` env var | `http://127.0.0.1:5000` |
+| Extension server URL | `MEMORY_API_BASE` at the top of `background.js` (then reload the extension) | `http://127.0.0.1:5000` |
+
+Storage is in-memory either way: restarting the server/container wipes
+all memories. There is no database file to build or migrate.
 
 > The Flask development server is fine for local use. Don't expose this port
 > to the internet — there is intentionally no authentication (see
@@ -240,6 +268,51 @@ If the popup says it could not reach the server, the API is probably not
 running (or is on a different port — the extension expects
 `http://127.0.0.1:5000`; change `MEMORY_API_BASE` in `background.js` and
 reload the extension in `chrome://extensions` if yours differs).
+
+## Command line (CLI)
+
+For terminal use there is `hivemind.py` — a single-file client with no
+dependencies beyond Python 3.9+ (`./hivemind.py` needs the execute bit,
+shown below; `python3 hivemind.py …` always works):
+
+```bash
+chmod +x hivemind.py                       # once, after cloning
+./hivemind.py --help
+
+# optional: put it on your PATH
+ln -s "$PWD/hivemind.py" ~/.local/bin/hivemind
+```
+
+It talks to a running server (Docker or plain Python — see above) at
+`http://127.0.0.1:5000` by default; override with `--base-url URL` or
+`HIVEMIND_URL=https://… ./hivemind.py …`. Inside the Docker container it
+also works: `docker compose exec hivemind python hivemind.py status`.
+
+```bash
+./hivemind.py status                       # health + totals
+./hivemind.py models                       # models/namespaces + chat counts
+./hivemind.py list                         # all memories, most recent first
+./hivemind.py list chatgpt --limit 5       # one model only ('ungrouped' works too)
+./hivemind.py search postgres              # keys, labels AND entry text, all models
+./hivemind.py show chatgpt/session-1       # print one entry (text + meta)
+./hivemind.py stats                        # totals, per-model bars, activity
+```
+
+Saving memories — note the key prefix *is* the model, so a new prefix
+(`claude/...`) creates a new model column/tab in the GUI:
+
+```bash
+./hivemind.py add agent-a/todos --text "follow up tomorrow"
+echo "piped notes" | ./hivemind.py add inbox/quick --stdin
+./hivemind.py add project/notes --file notes.md --title "Sprint notes"
+./hivemind.py add preferences --json '{"theme": "dark"}'
+./hivemind.py delete agent-a/todos        # asks first; --yes skips the prompt
+```
+
+`list`, `search`, `show`, `models`, `status` and `stats` accept `--json`
+for machine-readable output. Errors (server down, missing key, invalid
+JSON) print a short message and exit non-zero (`1` server/HTTP,
+`2` bad input).
 
 ## API reference
 
@@ -327,6 +400,7 @@ print(recall("agent-a/goal"))
 ```
 hivemind/
 ├── run_server.py        # Flask API (key/value memory store)
+├── hivemind.py          # Terminal CLI (stdlib-only client for the API)
 ├── requirements.txt     # Python dependencies (Flask)
 ├── Dockerfile           # Container image for the API
 ├── docker-compose.yml   # One-command `docker compose up`
@@ -377,11 +451,13 @@ these limits before relying on it:
 | Saved key returns 404 later | The server was restarted (storage is in-memory) or the key was deleted. See [Limitations](#security--limitations). |
 | Graph page shows "0 memories" | Nothing stored yet (in-memory storage starts empty), or you're looking at a freshly restarted container. Save something via the API/extension, then hit **Refresh**. |
 | A model's column/tab is missing | Columns and tabs come from key prefixes: a key like `claude/session-1` creates the `claude` column and tab (top-level keys land in **Ungrouped**). The page polls every 10s; **Refresh** forces an update. |
+| CLI: *"could not reach HiveMind"* | Server isn't running, or `HIVEMIND_URL`/`--base-url` points elsewhere. Start it with `docker compose up --build` or `python3 run_server.py`. |
 
 ## Roadmap
 
 Ideas, in rough priority order:
 
+- [x] Terminal CLI (`hivemind.py`)
 - [x] Web GUI — Chats by model, Graph and Stats pages at `/`
 - [ ] Persistence (SQLite or a JSON file) so memory survives restarts
 - [ ] Optional token authentication for the API
