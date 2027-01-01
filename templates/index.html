@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Engram — Graph</title>
+<title>HiveMind — Graph</title>
 <style>
   :root {
     --bg: #1e1e1e;
@@ -364,8 +364,8 @@
 <div id="app">
   <aside id="sidebar">
     <div class="side-brand">
-      <svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="5" stroke-linecap="round" opacity="0.55"><line x1="63" y1="62" x2="34" y2="34"/><line x1="63" y1="62" x2="92" y2="26"/><line x1="63" y1="62" x2="102" y2="74"/><line x1="63" y1="62" x2="78" y2="100"/><line x1="63" y1="62" x2="36" y2="94"/><line x1="63" y1="62" x2="18" y2="62"/><line x1="34" y1="34" x2="92" y2="26"/><line x1="102" y1="74" x2="78" y2="100"/><line x1="36" y1="94" x2="18" y2="62"/></g><circle cx="63" cy="62" r="18" fill="none" stroke="#a882ff" stroke-width="3" opacity="0.35"/><circle cx="34" cy="34" r="8" fill="#c9c9c9"/><circle cx="92" cy="26" r="6" fill="#8f9bb3"/><circle cx="102" cy="74" r="9" fill="#c9c9c9"/><circle cx="78" cy="100" r="7" fill="#8f9bb3"/><circle cx="36" cy="94" r="6" fill="#c9c9c9"/><circle cx="18" cy="62" r="5" fill="#8f9bb3"/><circle cx="63" cy="62" r="12" fill="#a882ff"/></svg>
-      <strong>Engram</strong><span>graph</span>
+      <svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="5" stroke-linecap="round" opacity="0.55"><line x1="26" y1="34" x2="46" y2="24"/><line x1="46" y1="24" x2="42" y2="54"/><line x1="26" y1="34" x2="42" y2="54"/><line x1="88" y1="22" x2="104" y2="44"/><line x1="104" y1="44" x2="84" y2="48"/><line x1="88" y1="22" x2="84" y2="48"/><line x1="48" y1="88" x2="74" y2="84"/><line x1="74" y1="84" x2="62" y2="106"/><line x1="48" y1="88" x2="62" y2="106"/><line x1="46" y1="24" x2="88" y2="22"/><line x1="42" y1="54" x2="48" y2="88"/><line x1="84" y1="48" x2="74" y2="84"/></g><circle cx="26" cy="34" r="8" fill="#d6d6d6"/><circle cx="46" cy="24" r="6" fill="#8f9bb3"/><circle cx="42" cy="54" r="6" fill="#d6d6d6"/><circle cx="88" cy="22" r="7" fill="#8f9bb3"/><circle cx="104" cy="44" r="6" fill="#d6d6d6"/><circle cx="84" cy="48" r="6" fill="#8f9bb3"/><circle cx="48" cy="88" r="7" fill="#b3a4cc"/><circle cx="74" cy="84" r="6" fill="#b3a4cc"/><circle cx="62" cy="106" r="7" fill="#d6d6d6"/></svg>
+      <strong>HiveMind</strong><span>graph</span>
     </div>
     <div class="side-label">Models</div>
     <nav id="tabs" role="tablist" aria-label="Models"></nav>
@@ -447,7 +447,7 @@ const COLORS = {
 // desaturated so the tab list reads calm rather than rainbow.
 const AVATAR_COLORS = ["#5b6675", "#6b5d54", "#54685c", "#66586e", "#5d5f6b", "#6e6353", "#515f6d"];
 
-const LOGO_SVG = '<svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="7" stroke-linecap="round" opacity="0.6"><line x1="63" y1="62" x2="34" y2="34"/><line x1="63" y1="62" x2="92" y2="26"/><line x1="63" y1="62" x2="102" y2="74"/><line x1="63" y1="62" x2="78" y2="100"/><line x1="63" y1="62" x2="36" y2="94"/><line x1="63" y1="62" x2="18" y2="62"/></g><circle cx="63" cy="62" r="12" fill="#a882ff"/><circle cx="34" cy="34" r="9" fill="#c9c9c9"/><circle cx="92" cy="26" r="7" fill="#8f9bb3"/><circle cx="102" cy="74" r="10" fill="#c9c9c9"/><circle cx="78" cy="100" r="8" fill="#8f9bb3"/><circle cx="36" cy="94" r="7" fill="#c9c9c9"/><circle cx="18" cy="62" r="6" fill="#8f9bb3"/></svg>';
+const LOGO_SVG = '<svg viewBox="0 0 128 128" aria-hidden="true"><g stroke="#7d8595" stroke-width="7" stroke-linecap="round" opacity="0.6"><line x1="26" y1="34" x2="46" y2="24"/><line x1="46" y1="24" x2="42" y2="54"/><line x1="26" y1="34" x2="42" y2="54"/><line x1="88" y1="22" x2="104" y2="44"/><line x1="104" y1="44" x2="84" y2="48"/><line x1="88" y1="22" x2="84" y2="48"/><line x1="48" y1="88" x2="74" y2="84"/><line x1="74" y1="84" x2="62" y2="106"/><line x1="48" y1="88" x2="62" y2="106"/><line x1="46" y1="24" x2="88" y2="22"/><line x1="42" y1="54" x2="48" y2="88"/><line x1="84" y1="48" x2="74" y2="84"/></g><circle cx="26" cy="34" r="9" fill="#d6d6d6"/><circle cx="46" cy="24" r="7" fill="#8f9bb3"/><circle cx="42" cy="54" r="7" fill="#d6d6d6"/><circle cx="88" cy="22" r="8" fill="#8f9bb3"/><circle cx="104" cy="44" r="7" fill="#d6d6d6"/><circle cx="84" cy="48" r="7" fill="#8f9bb3"/><circle cx="48" cy="88" r="8" fill="#b3a4cc"/><circle cx="74" cy="84" r="7" fill="#b3a4cc"/><circle cx="62" cy="106" r="8" fill="#d6d6d6"/></svg>';
 
 let nodes = [];              // {id,type,label,parent,degree,namespace,preview,x,y,vx,vy,r}
 let nodeById = new Map();

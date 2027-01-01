@@ -1,14 +1,14 @@
-// Engram — background service worker (Manifest V3).
+// HiveMind — background service worker (Manifest V3).
 //
 // The popup extracts the page text and hands it to this worker, which
-// POSTs it to the local Engram API. Doing the fetch here
+// POSTs it to the local HiveMind API. Doing the fetch here
 // (instead of in the popup) means the request still completes if the
 // popup closes while it is in flight.
 
 const MEMORY_API_BASE = "http://127.0.0.1:5000";
 
 chrome.runtime.onInstalled.addListener(() => {
-  console.log("[Engram] installed");
+  console.log("[HiveMind] installed");
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
